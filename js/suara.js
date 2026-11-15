@@ -78,6 +78,36 @@ async function putarLeda(url, selesai) {
   await pemutar.play();  // gagal (NotAllowedError) bila belum pernah dibuka lewat ketukan
 }
 
+// Ambil suara Leda untuk satu potong teks → data URL, atau null (kuota habis/offline/gagal).
+function ambilLeda(teks) {
+  if (audioTersimpan.has(teks)) return Promise.resolve(audioTersimpan.get(teks));
+  const boleh = navigator.onLine && location.protocol !== 'file:' && bacaAI().sumber !== 'lokal' && Date.now() > ledaIstirahat;
+  if (!boleh) return Promise.resolve(null);
+  return fetch('api/suara', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(25000),
+    body: JSON.stringify({ teks, kode: (S.profil && S.profil.kodeKelas) || '' }) })
+    .then(async r => {
+      const d = await r.json().catch(() => ({}));
+      if (r.ok && d.audio) {
+        const url = 'data:audio/wav;base64,' + d.audio;
+        audioTersimpan.set(teks, url);
+        if (audioTersimpan.size > 40) audioTersimpan.delete(audioTersimpan.keys().next().value);
+        return url;
+      }
+      if (r.status === 503) ledaIstirahat = Date.now() + 10 * 60 * 1000; // kuota habis → istirahat 10 menit
+      return null;
+    })
+    .catch(() => { ledaIstirahat = Date.now() + 2 * 60 * 1000; return null; });
+}
+
+// Potong jawaban: kalimat pembuka (pendek, cepat dibuat) + sisanya.
+// Kak Nala mulai bicara begitu potongan pertama siap (± 5 dtk), sisanya dibuat bersamaan lalu menyambung.
+function potongJawaban(kalimat) {
+  const bagian = kalimat.match(/[^.!?]+[.!?]*\s*/g) || [kalimat];
+  let awal = '';
+  while (bagian.length && (awal.length < 40 || !awal)) awal += bagian.shift();
+  return [awal.trim(), bagian.join('').trim()];
+}
+
 // Suara utama: Gemini TTS "Leda" (perempuan, sama dengan video tutorial) lewat /api/suara.
 // Bila kuota habis/offline/lambat → suara perempuan bawaan HP (speechSynthesis).
 async function bacakan(teks, lanjutDengar) {
@@ -89,35 +119,30 @@ async function bacakan(teks, lanjutDengar) {
     // dialog: lanjut mendengarkan bila laci masih terbuka dan murid tadi bicara lewat suara
     if (lanjutDengar && modeSuara && document.body.classList.contains('tutor-buka')) setTimeout(() => mulaiDengar(true), 350);
   };
-  let url = audioTersimpan.get(kalimat) || null;
-  const bolehLeda = navigator.onLine && location.protocol !== 'file:' && bacaAI().sumber !== 'lokal' && Date.now() > ledaIstirahat;
-  if (!url && bolehLeda) {
+  // jawaban yang pernah diputar utuh → langsung
+  const [awal, sisa] = audioTersimpan.has(kalimat) ? [kalimat, ''] : potongJawaban(kalimat);
+  tandaiBicara(true, 'menyiapkan');
+  const janjiAwal = ambilLeda(awal), janjiSisa = sisa ? ambilLeda(sisa) : Promise.resolve(null); // keduanya dibuat bersamaan
+  const urlAwal = await janjiAwal;
+  if (no !== nomorBaca) return;
+  if (!urlAwal) { bacakanPeramban(kalimat, selesai); return; }
+  const lanjutSisa = async () => {
+    if (no !== nomorBaca) return;
+    if (!sisa) return selesai();
     tandaiBicara(true, 'menyiapkan');
-    try {
-      const r = await fetch('api/suara', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(25000),
-        body: JSON.stringify({ teks: kalimat, kode: (S.profil && S.profil.kodeKelas) || '' }) });
-      const d = await r.json().catch(() => ({}));
-      if (no !== nomorBaca) return;               // sudah dihentikan/diganti saat menunggu
-      if (r.ok && d.audio) {
-        url = 'data:audio/wav;base64,' + d.audio;
-        audioTersimpan.set(kalimat, url);
-        if (audioTersimpan.size > 30) audioTersimpan.delete(audioTersimpan.keys().next().value);
-      } else if (r.status === 503) ledaIstirahat = Date.now() + 10 * 60 * 1000; // kuota habis → istirahat 10 menit
-    } catch (e) {
-      if (no !== nomorBaca) return;
-      ledaIstirahat = Date.now() + 2 * 60 * 1000;
-    }
+    const urlSisa = await janjiSisa;
+    if (no !== nomorBaca) return;
+    if (!urlSisa) return bacakanPeramban(sisa, selesai);
+    try { await putarLeda(urlSisa, selesai); } catch (e) { bacakanPeramban(sisa, selesai); }
+  };
+  try { await putarLeda(urlAwal, lanjutSisa); }
+  catch (e) {
+    if (no !== nomorBaca) return;
+    tandaiBicara(false);
+    // HP menolak memutar tanpa ketukan: suara sudah siap, cukup ketuk 🔊 pada jawaban
+    if (e && e.name === 'NotAllowedError') { toast('Suara Kak Nala siap. Ketuk 🔊 di jawabannya untuk mendengarkan.'); return; }
+    bacakanPeramban(kalimat, selesai);
   }
-  if (url) {
-    try { await putarLeda(url, selesai); return; }
-    catch (e) {
-      if (no !== nomorBaca) return;
-      tandaiBicara(false);
-      // HP menolak memutar tanpa ketukan: suara sudah siap, cukup ketuk 🔊 pada jawaban
-      if (e && e.name === 'NotAllowedError') { toast('Suara Kak Nala siap. Ketuk 🔊 di jawabannya untuk mendengarkan.'); return; }
-    }
-  }
-  bacakanPeramban(kalimat, selesai);
 }
 
 function bacakanPeramban(kalimat, selesai) {

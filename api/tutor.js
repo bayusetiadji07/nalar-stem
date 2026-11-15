@@ -50,23 +50,34 @@ function badanGemini(model, { sistem, riwayat, json }, pakaiThinking) {
   };
 }
 
+// Chat butuh cepat: model yang tidak menjawab dalam 7 dtk dilewati (penilaian JSON lebih panjang → 15 dtk).
 async function mintaGemini(kunci, model, permintaan, pakaiThinking) {
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'x-goog-api-key': kunci },
     body: JSON.stringify(badanGemini(model, permintaan, pakaiThinking)),
-    signal: AbortSignal.timeout(12000)
+    signal: AbortSignal.timeout(permintaan.json ? 15000 : 7000)
   });
   const d = await r.json().catch(() => ({}));
   return { status: r.status, ok: r.ok, d };
 }
 
+// Model yang kuotanya habis (429) atau terlalu lambat diistirahatkan sementara per kunci, agar pertanyaan
+// berikutnya tidak menunggu model yang sama lagi (cache per instance server).
+const istirahat = new Map(); // "kunci-akhir/model" → sampai kapan dilewati
+const kunciIstirahat = (kunci, model) => `${kunci.slice(-6)}/${model}`;
+
 // Jalankan rantai model dengan satu kunci. Hasil: { teks, model } | { galat, fatal, blokir }
 async function cobaRantai(kunci, daftar, permintaan, mulai, galat, label) {
-  for (const model of daftar) {
+  // model yang sedang istirahat dipindah ke belakang (tetap dicoba bila semua lainnya gagal)
+  const sekarang = Date.now();
+  const urut = [...daftar.filter(m => (istirahat.get(kunciIstirahat(kunci, m)) || 0) < sekarang), ...daftar.filter(m => (istirahat.get(kunciIstirahat(kunci, m)) || 0) >= sekarang)];
+  for (const model of urut) {
     if (Date.now() - mulai > BATAS_TOTAL_MS) { galat.push('batas waktu total'); return { galat: true }; }
     try {
       let h = await mintaGemini(kunci, model, permintaan, true);
+      if (h.status === 429) istirahat.set(kunciIstirahat(kunci, model), Date.now() + 15 * 60 * 1000);
+      if (h.status === 503) istirahat.set(kunciIstirahat(kunci, model), Date.now() + 2 * 60 * 1000);
       // Pengaturan "thinking" ditolak model tertentu → ulangi sekali tanpa pengaturan itu.
       if (h.status === 400 && !/API key/i.test((h.d.error && h.d.error.message) || '')) h = await mintaGemini(kunci, model, permintaan, false);
       if (h.ok) {
@@ -82,6 +93,8 @@ async function cobaRantai(kunci, daftar, permintaan, mulai, galat, label) {
       if (!COBA_LAGI.includes(h.status)) return { galat: true, fatal: (h.d.error && h.d.error.message) || `status ${h.status}` };
     } catch (e) {
       galat.push(`${label}/${model}: ${e.message}`);
+      // terlalu lambat (waktu habis) → istirahatkan 5 menit
+      if (/abort|timeout/i.test(e.name + ' ' + e.message)) istirahat.set(kunciIstirahat(kunci, model), Date.now() + 5 * 60 * 1000);
     }
   }
   return { galat: true };
