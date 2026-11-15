@@ -20,6 +20,36 @@ function wav(pcm, rate) {
   return Buffer.concat([h, pcm]);
 }
 
+// Bersihkan audio TTS: desis halus di sela kalimat (± −45…−60 dBFS) terdengar "kresek" di speaker HP.
+// Gerbang derau per bingkai 10 ms: bingkai di bawah −42 dBFS (di luar ucapan) dibuat senyap dengan
+// transisi halus; ucapan dijaga 50 ms sebelum & 80 ms sesudahnya agar konsonan tidak terpotong.
+// Ujung awal/akhir diberi fade 12 ms supaya tidak ada letupan saat potongan audio berganti.
+function bersihkanAudio(pcm, rate) {
+  const n = pcm.length >> 1, F = Math.round(rate / 100), nb = Math.ceil(n / F);
+  const AMBANG = 32768 * Math.pow(10, -42 / 20);
+  const bicara = new Uint8Array(nb);
+  for (let k = 0; k < nb; k++) {
+    let s = 0, c = 0;
+    for (let i = k * F; i < Math.min(n, (k + 1) * F); i++) { const v = pcm.readInt16LE(i * 2); s += v * v; c++; }
+    bicara[k] = Math.sqrt(s / Math.max(c, 1)) >= AMBANG ? 1 : 0;
+  }
+  const buka = new Float32Array(nb);
+  for (let k = 0; k < nb; k++) if (bicara[k]) for (let j = Math.max(0, k - 5); j <= Math.min(nb - 1, k + 8); j++) buka[j] = 1;
+  const keluar = Buffer.alloc(pcm.length);
+  let g = buka[0];
+  const langkah = 1 / F;                       // perubahan penguatan maksimal per sampel (± 10 ms penuh)
+  const fade = Math.round(rate * 0.012);
+  for (let i = 0; i < n; i++) {
+    const tujuan = buka[Math.floor(i / F)];
+    g += Math.max(-langkah, Math.min(langkah, tujuan - g));
+    let v = pcm.readInt16LE(i * 2) * g;
+    if (i < fade) v *= i / fade;
+    if (i > n - fade) v *= (n - i) / fade;
+    keluar.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(v))), i * 2);
+  }
+  return keluar;
+}
+
 async function ttsSekali(kunci, model, teks) {
   const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
     method: 'POST',
@@ -37,7 +67,7 @@ async function ttsSekali(kunci, model, teks) {
   // durasi wajar: ± 0,04–0,12 dtk per huruf (lebih panjang = model membacakan hal lain)
   const dtk = pcm.length / 2 / rate;
   if (dtk > teks.length * 0.12 + 3) return { status: 422 };
-  return { audio: wav(pcm, rate).toString('base64') };
+  return { audio: wav(bersihkanAudio(pcm, rate), rate).toString('base64') };
 }
 
 module.exports = async function handler(req, res) {
