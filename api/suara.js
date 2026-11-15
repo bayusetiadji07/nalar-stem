@@ -20,21 +20,33 @@ function wav(pcm, rate) {
   return Buffer.concat([h, pcm]);
 }
 
-// Bersihkan audio TTS: desis halus di sela kalimat (± −45…−60 dBFS) terdengar "kresek" di speaker HP.
-// Gerbang derau per bingkai 10 ms: bingkai di bawah −42 dBFS (di luar ucapan) dibuat senyap dengan
-// transisi halus; ucapan dijaga 50 ms sebelum & 80 ms sesudahnya agar konsonan tidak terpotong.
-// Ujung awal/akhir diberi fade 12 ms supaya tidak ada letupan saat potongan audio berganti.
+// Bersihkan audio TTS: di setiap tanda baca, Gemini menyisipkan suara NAPAS/desis (± −38…−60 dBFS,
+// berbunyi seperti derau) yang terdengar "kresek" di speaker HP.
+// Gerbang derau per bingkai 10 ms, membedakan ucapan dari napas memakai energi + zero-crossing rate:
+// - ucapan  : bingkai keras (≥ −32 dBFS), atau sedang (≥ −42 dBFS) yang tidak berdesis (ZCR < 0,06),
+//             atau sedang yang menempel ≤ 20 ms pada bingkai keras (konsonan s/h di ujung kata);
+// - selainnya (napas, desis, derau jeda) dibuat senyap dengan transisi halus.
+// Ucapan dijaga 30 ms sebelum & 40 ms sesudahnya. Ujung potongan diberi fade 12 ms (tanpa letupan).
 function bersihkanAudio(pcm, rate) {
   const n = pcm.length >> 1, F = Math.round(rate / 100), nb = Math.ceil(n / F);
-  const AMBANG = 32768 * Math.pow(10, -42 / 20);
+  const db = new Float32Array(nb), zcr = new Float32Array(nb);
+  for (let k = 0; k < nb; k++) {
+    let s = 0, z = 0, c = 0, lalu = 0;
+    for (let i = k * F; i < Math.min(n, (k + 1) * F); i++) {
+      const v = pcm.readInt16LE(i * 2); s += v * v;
+      if (c && (v >= 0) !== (lalu >= 0)) z++;
+      lalu = v; c++;
+    }
+    db[k] = 20 * Math.log10(Math.sqrt(s / Math.max(c, 1)) / 32768 + 1e-9);
+    zcr[k] = z / Math.max(c, 1);
+  }
+  const kuat = k => k >= 0 && k < nb && db[k] >= -32;
   const bicara = new Uint8Array(nb);
   for (let k = 0; k < nb; k++) {
-    let s = 0, c = 0;
-    for (let i = k * F; i < Math.min(n, (k + 1) * F); i++) { const v = pcm.readInt16LE(i * 2); s += v * v; c++; }
-    bicara[k] = Math.sqrt(s / Math.max(c, 1)) >= AMBANG ? 1 : 0;
+    bicara[k] = kuat(k) || (db[k] >= -42 && (zcr[k] < 0.06 || kuat(k - 1) || kuat(k - 2) || kuat(k + 1) || kuat(k + 2))) ? 1 : 0;
   }
   const buka = new Float32Array(nb);
-  for (let k = 0; k < nb; k++) if (bicara[k]) for (let j = Math.max(0, k - 5); j <= Math.min(nb - 1, k + 8); j++) buka[j] = 1;
+  for (let k = 0; k < nb; k++) if (bicara[k]) for (let j = Math.max(0, k - 3); j <= Math.min(nb - 1, k + 4); j++) buka[j] = 1;
   const keluar = Buffer.alloc(pcm.length);
   let g = buka[0];
   const langkah = 1 / F;                       // perubahan penguatan maksimal per sampel (± 10 ms penuh)
