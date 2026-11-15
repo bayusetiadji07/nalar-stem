@@ -141,11 +141,32 @@ function tandaiBicara(aktif, keadaan) {
   if (sub) sub.classList.toggle('sv-siap', keadaan === 'menyiapkan');
 }
 
+// Pengenal bawaan (Web Speech) hanya andal di Google Chrome & Safari. Peramban lain (Edge, Brave, Opera,
+// Firefox) atau bila pengenal bawaan gagal → MODE REKAM: suara direkam lalu diubah jadi teks oleh Gemini (/api/dengar).
+const bisaRekam = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder) && location.protocol !== 'file:';
+function pengenalAndal() {
+  if (!Pengenal) return false;
+  const merek = ((navigator.userAgentData && navigator.userAgentData.brands) || []).map(b => b.brand).join(' ');
+  if (navigator.brave || /Edg\/|OPR\/|Opera|SamsungBrowser|YaBrowser|UCBrowser/i.test(navigator.userAgent)) return false;
+  return /Google Chrome/.test(merek) || /Safari/.test(navigator.userAgent) || !merek;
+}
+let pakaiRekam = false;
+try { pakaiRekam = sessionStorage.getItem('nalarstem-rekam') === '1'; } catch (e) { /* abaikan */ }
+function beralihKeRekam(otomatis) {
+  pakaiRekam = true;
+  try { sessionStorage.setItem('nalarstem-rekam', '1'); } catch (e) { /* abaikan */ }
+  if (bisaRekam()) { toast('Pengenal suara bawaan tidak tersedia, beralih ke mode rekam.'); mulaiRekam(otomatis); }
+  else toast('Peramban ini belum mendukung input suara. Coba pakai Google Chrome.', 'peringatan');
+}
+
 function mulaiDengar(otomatis) {
-  if (!bisaDengar()) { toast('Perangkat ini belum mendukung input suara. Coba pakai Chrome di Android atau komputer.', 'peringatan'); return; }
   if (document.body.classList.contains('mode-tes')) return;
-  if (mendengar) { pengenal && pengenal.stop(); return; }
+  if (mendengar) { if (perekam && perekam.state === 'recording') perekam.stop(); else if (pengenal) pengenal.stop(); return; }
   if (!navigator.onLine) { toast('Input suara butuh internet. Ketik pertanyaanmu dulu, ya.', 'peringatan'); return; }
+  if (pakaiRekam || !pengenalAndal()) {
+    if (bisaRekam()) return mulaiRekam(otomatis);
+    if (!Pengenal) { toast('Peramban ini belum mendukung input suara. Coba pakai Google Chrome.', 'peringatan'); return; }
+  }
   hentikanBicara();
   pengenal = new Pengenal();
   pengenal.lang = 'id-ID';
@@ -162,19 +183,81 @@ function mulaiDengar(otomatis) {
     }
     kotak.value = (akhir + ' ' + sementara).trim();
   };
+  let gagal = '';
   pengenal.onerror = e => {
-    if (e.error === 'not-allowed' || e.error === 'service-not-allowed') toast('Izinkan akses mikrofon untuk NalarSTEM agar bisa bicara dengan Kak Nala.', 'peringatan');
-    else if (e.error === 'network') toast('Pengenal suara butuh internet yang stabil.', 'peringatan');
-    else if (e.error !== 'no-speech' && e.error !== 'aborted') toast('Suara belum tertangkap. Coba lagi lebih dekat ke mikrofon.', 'peringatan');
+    gagal = e.error;
+    if (e.error === 'not-allowed') toast('Izinkan akses mikrofon untuk NalarSTEM (ikon kunci/mikrofon di bilah alamat), lalu coba lagi.', 'peringatan');
+    else if (e.error === 'audio-capture') toast('Mikrofon tidak terdeteksi. Periksa mikrofon laptop/HP-mu.', 'peringatan');
   };
   pengenal.onend = () => {
     mendengar = false; tandaiDengar(false);
     kotak.placeholder = 'Tulis pertanyaan atau pendapatmu…';
-    const teks = kotak.value.trim();
-    if (teks && akhir.trim()) { kotak.value = ''; dariSuara = true; kirimChat(teks, 1); }
-    else if (!otomatis && !teks) toast('Tidak ada suara yang tertangkap.', 'peringatan');
+    // layanan pengenal bawaan tidak bisa dipakai di peramban ini → pakai mode rekam
+    if (['network', 'service-not-allowed', 'language-not-supported'].includes(gagal)) { kotak.value = ''; return beralihKeRekam(otomatis); }
+    const teks = kotak.value.trim();   // kirim juga hasil sementara bila peramban tidak sempat menandai "final"
+    if (teks) { kotak.value = ''; dariSuara = true; kirimChat(teks, 1); }
+    else if (!otomatis && gagal !== 'not-allowed' && gagal !== 'audio-capture') toast('Suara belum tertangkap. Ketuk 🎤, lalu langsung bicara dengan jelas.', 'peringatan');
   };
-  try { pengenal.start(); } catch (e) { mendengar = false; tandaiDengar(false); }
+  try { pengenal.start(); } catch (e) { mendengar = false; tandaiDengar(false); beralihKeRekam(otomatis); }
+}
+
+/* ---------- Mode rekam: rekam → /api/dengar (Gemini) → teks ---------- */
+let perekam = null, batalRekam = false;
+async function mulaiRekam(otomatis) {
+  const kotak = $('#chatMasuk');
+  let aliran;
+  try { aliran = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+  catch (e) {
+    toast(e.name === 'NotFoundError' ? 'Mikrofon tidak terdeteksi. Periksa mikrofon laptop/HP-mu.' : 'Izinkan akses mikrofon untuk NalarSTEM (ikon kunci/mikrofon di bilah alamat), lalu coba lagi.', 'peringatan');
+    return;
+  }
+  hentikanBicara();
+  const jenis = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg;codecs=opus'].find(t => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+  perekam = new MediaRecorder(aliran, jenis ? { mimeType: jenis } : undefined);
+  const potongan = [];
+  perekam.ondataavailable = e => { if (e.data && e.data.size) potongan.push(e.data); };
+  // deteksi diam: berhenti otomatis ±1,5 dtk setelah murid selesai bicara (maks 20 dtk)
+  let adaSuara = false, sunyiSejak = 0, ctx = null, cek = null;
+  const mulai = Date.now();
+  try {
+    ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const an = ctx.createAnalyser(); an.fftSize = 1024;
+    ctx.createMediaStreamSource(aliran).connect(an);
+    const buf = new Float32Array(an.fftSize);
+    cek = setInterval(() => {
+      an.getFloatTimeDomainData(buf);
+      const rms = Math.sqrt(buf.reduce((a, x) => a + x * x, 0) / buf.length);
+      const t = Date.now();
+      if (rms > 0.02) { adaSuara = true; sunyiSejak = 0; } else if (adaSuara && !sunyiSejak) sunyiSejak = t;
+      if ((adaSuara && sunyiSejak && t - sunyiSejak > 1500) || t - mulai > 20000 || (!adaSuara && t - mulai > 8000)) { if (perekam.state === 'recording') perekam.stop(); }
+    }, 100);
+  } catch (e) { adaSuara = true; setTimeout(() => { if (perekam && perekam.state === 'recording') perekam.stop(); }, 10000); }
+  perekam.onstop = async () => {
+    clearInterval(cek); if (ctx) ctx.close().catch(() => {});
+    aliran.getTracks().forEach(t => t.stop());
+    mendengar = false; tandaiDengar(false);
+    if (batalRekam) { batalRekam = false; kotak.placeholder = 'Tulis pertanyaan atau pendapatmu…'; return; }
+    if (!adaSuara || !potongan.length) { kotak.placeholder = 'Tulis pertanyaan atau pendapatmu…'; if (!otomatis) toast('Suara belum tertangkap. Ketuk 🎤, lalu langsung bicara dengan jelas.', 'peringatan'); return; }
+    kotak.placeholder = '⏳ Mengubah suaramu menjadi tulisan…';
+    try {
+      const blob = new Blob(potongan, { type: perekam.mimeType || jenis || 'audio/webm' });
+      const b64 = await new Promise((ok, gagal) => { const fr = new FileReader(); fr.onload = () => ok(String(fr.result).split(',')[1]); fr.onerror = gagal; fr.readAsDataURL(blob); });
+      const r = await fetch('api/dengar', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(35000),
+        body: JSON.stringify({ audio: b64, mime: blob.type, kode: (S.profil && S.profil.kodeKelas) || '' }) });
+      const d = await r.json().catch(() => ({}));
+      kotak.placeholder = 'Tulis pertanyaan atau pendapatmu…';
+      if (!r.ok) { toast(d.error || 'Suara belum bisa diubah menjadi tulisan. Coba lagi atau ketik pertanyaanmu.', 'peringatan'); return; }
+      const teks = (d.teks || '').trim();
+      if (!teks) { toast('Ucapanmu kurang jelas. Coba lagi lebih dekat ke mikrofon.', 'peringatan'); return; }
+      dariSuara = true; kirimChat(teks, 1);
+    } catch (e) {
+      kotak.placeholder = 'Tulis pertanyaan atau pendapatmu…';
+      toast('Suara belum bisa dikirim. Periksa internet, lalu coba lagi.', 'peringatan');
+    }
+  };
+  perekam.start(250);
+  mendengar = true; tandaiDengar(true);
+  kotak.placeholder = '🎙️ Merekam… bicaralah, lalu diam sejenak (atau ketuk ⏹)';
 }
 
 function tandaiDengar(aktif) {
@@ -206,12 +289,12 @@ function setelahBalasNala(teks) {
 
 function pasangSuara() {
   const mik = $('#bMik'), mode = $('#bModeSuara');
-  if (mik && bisaDengar()) { mik.hidden = false; mik.onclick = () => mulaiDengar(false); }
+  if (mik && (bisaDengar() || bisaRekam())) { mik.hidden = false; mik.onclick = () => mulaiDengar(false); }
   if (mode && bisaSuara()) {
     mode.hidden = false;
     mode.onclick = () => {
       aturModeSuara(!modeSuara);
-      toast(modeSuara ? `Mode suara aktif: jawaban Kak Nala dibacakan.${bisaDengar() ? ' Ketuk 🎤 untuk bicara.' : ''}` : 'Mode suara dimatikan.');
+      toast(modeSuara ? `Mode suara aktif: jawaban Kak Nala dibacakan.${bisaDengar() || bisaRekam() ? ' Ketuk 🎤 untuk bicara.' : ''}` : 'Mode suara dimatikan.');
     };
     aturModeSuara(modeSuara);
   }
@@ -230,7 +313,7 @@ function pasangSuara() {
     if (r) bacakan(r.teks, false);
   });
   // berhenti bicara/mendengar saat laci ditutup
-  const tutup = () => { hentikanBicara(); if (mendengar && pengenal) pengenal.abort(); };
+  const tutup = () => { hentikanBicara(); if (perekam && perekam.state === 'recording') { batalRekam = true; perekam.stop(); } else if (mendengar && pengenal) pengenal.abort(); };
   ['#tutupTutor', '#latarTutor'].forEach(s => { const el = $(s); if (el) el.addEventListener('click', tutup); });
   document.addEventListener('keydown', e => { if (e.key === 'Escape') tutup(); });
 }
