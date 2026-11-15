@@ -60,6 +60,7 @@
     <div class="laci-kepala">
       <img class="avatar besar" src="assets/img/kak-nala-wajah.jpg" alt="Kak Nala" width="44" height="44">
       <div><b>Kak Nala</b> <span id="tutorStatus" class="status-ai">AI Gemini</span><small id="tutorSub">Tanya apa saja tentang IPA</small></div>
+      <button id="bModeSuara" class="ikon-tombol" type="button" title="Mode dialog suara" aria-pressed="false" hidden>🔇</button>
       <button id="bBersihChat" class="ikon-tombol" title="Hapus percakapan">🗑️</button>
       <button id="tutupTutor" class="ikon-tombol" aria-label="Tutup">✕</button>
     </div>
@@ -72,6 +73,7 @@
     </div>
     <form id="fChat" class="chat-form">
       <textarea id="chatMasuk" rows="2" placeholder="Tulis pertanyaan atau pendapatmu…" maxlength="800"></textarea>
+      <button type="button" id="bMik" class="tombol tombol-mik" aria-label="Bicara dengan Kak Nala" title="Bicara dengan Kak Nala (suara)" hidden>🎤</button>
       <button class="tombol utama" aria-label="Kirim">➤</button>
     </form>
     <p class="catatan-privasi">🧠 Tanya-jawab disimpan <b>tanpa nama</b> agar Kak Nala bisa belajar · <a href="#/pengaturan">atur</a></p>
@@ -94,6 +96,7 @@
   <script src="js/apersepsi.js"></script>
   <script src="js/sambut.js"></script>
   <script src="js/panduan.js"></script>
+  <script src="js/suara.js"></script>
   <script src="js/app.js"></script>
 
   <!-- Statcounter nalarstem (project 13365804): penghitung terlihat berupa gambar di kaki halaman (#wadahCounter).

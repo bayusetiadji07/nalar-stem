@@ -15,7 +15,7 @@ if (fs.existsSync(env)) {
     if (m && !process.env[m[1]]) process.env[m[1]] = m[2];
   }
 }
-const API = { '/api/tutor': require('./api/tutor.js'), '/api/memori': require('./api/memori.js') };
+const API = { '/api/tutor': require('./api/tutor.js'), '/api/memori': require('./api/memori.js'), '/api/suara': require('./api/suara.js') };
 
 const JENIS = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.json': 'application/json', '.webmanifest': 'application/manifest+json', '.ico': 'image/x-icon' };
 

@@ -883,3 +883,15 @@ body.mode-gerbang .atas { justify-content: center; }
 .kaki-statistik img.statcounter { display: block; height: 20px; width: auto; border-radius: 3px; image-rendering: pixelated; }
 .kaki-statistik #wadahCounter a, .kaki-statistik #wadahCounter div { display: inline-flex; }
 .kaki-statistik > a { font-weight: 700; }
+
+/* Kak Nala: mode dialog suara */
+.tombol-mik { flex: none; width: 46px; padding: 0; font-size: 1.15rem; background: #fff; border: 1px solid var(--garis); }
+.tombol-mik.aktif { background: var(--merah); border-color: var(--merah); color: #fff; animation: dengarDenyut 1.2s ease-in-out infinite; }
+@keyframes dengarDenyut { 0%, 100% { box-shadow: 0 0 0 0 rgba(220, 38, 38, .45); } 50% { box-shadow: 0 0 0 10px rgba(220, 38, 38, 0); } }
+#bModeSuara[aria-pressed="true"] { background: var(--utama-muda); }
+#bModeSuara.bicara { animation: dengarDenyut 1.2s ease-in-out infinite; }
+.gelembung.nala .bacakan { display: inline-block; margin-left: 6px; border: 0; background: transparent; cursor: pointer; font-size: .85rem; opacity: .55; padding: 0 2px; vertical-align: middle; }
+.gelembung.nala .bacakan:hover { opacity: 1; }
+@media (prefers-reduced-motion: reduce) { .tombol-mik.aktif, #bModeSuara.bicara { animation: none; } }
+#bModeSuara.menyiapkan { opacity: .6; }
+.laci-kepala small.sv-siap::after { content: ' · 🔊 menyiapkan suara Kak Nala…'; color: var(--utama-tua); }

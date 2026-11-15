@@ -21,6 +21,7 @@ const FAQ = [
   ['Bagaimana bila sinyal internet lemah?', 'NalarSTEM bisa <b>dipasang di HP</b> dan tetap terbuka tanpa internet. Lab maya dan materi tetap jalan, Kak Nala menjawab lewat tutor lokal, dan jejak murid <b>terkirim otomatis</b> ke guru begitu HP kembali online.'],
   ['Berapa biayanya?', '<b>Gratis.</b> Tidak perlu instalasi aplikasi khusus maupun akun murid; cukup membuka alamat web di HP. Kunci Gemini versi gratis dapat dibuat sendiri oleh guru di Google AI Studio.'],
   ['Bagaimana guru sekolah lain memakainya?', 'Buka <b>Peta Jejak Guru</b> → daftar akun → buat kelas → bagikan kode kelas ke murid. Pasang kunci Gemini sendiri di pengaturan akun. Dari sana guru dapat membuka tes awal/akhir, melihat kisi-kisi, dan memantau jejak berpikir setiap murid.'],
+  ['Bisakah murid bicara langsung dengan Kak Nala?', 'Bisa. Ketuk <b>🎤</b> di jendela Kak Nala lalu bicara; suaramu diubah menjadi teks oleh pengenal suara bawaan peramban (di Chrome diproses layanan Google). Nyalakan <b>🔊 Mode suara</b> agar jawaban Kak Nala dibacakan dengan suara perempuan yang sama seperti di video tutorial; bila kuotanya habis, otomatis memakai suara bawaan HP. Input suara butuh internet dan paling lancar di Chrome.'],
   ['Tips agar lancar dipakai di kelas?', 'Kerjakan <b>berpasangan</b> atau 1 HP per kelompok, sehingga permintaan ke AI berkurang separuh. Bila muncul tanda <b>⚙️ Tutor lokal</b>, coba lagi 1–2 menit kemudian. Pasang <b>kunci Gemini sendiri</b> sebelum memakai NalarSTEM di kelas.']
 ];
 

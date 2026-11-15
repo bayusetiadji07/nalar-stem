@@ -896,7 +896,7 @@ function gambarChat() {
   if (!riwayat.length) {
     box.innerHTML = `<div class="gelembung nala">Hai${S.profil.nama ? ' ' + esc(S.profil.nama.split(' ')[0]) : ''}! Aku <b>Kak Nala</b> 👋 Aku tidak akan memberi jawaban langsung, tapi aku akan menemanimu berpikir lewat pertanyaan. Mau mulai dari mana?</div>`;
   } else {
-    box.innerHTML = riwayat.map(r => `<div class="gelembung ${r.peran === 'model' ? 'nala' : 'siswa'}">${r.peran === 'model' ? mdLite(r.teks) : esc(r.teks)}${r.memori ? '<small class="tanda-lokal">🧠 dari memori Kak Nala</small>' : r.lokal ? '<small class="tanda-lokal">tutor lokal</small>' : ''}</div>`).join('');
+    box.innerHTML = riwayat.map((r, i) => `<div class="gelembung ${r.peran === 'model' ? 'nala' : 'siswa'}">${r.peran === 'model' ? mdLite(r.teks) : esc(r.teks)}${r.peran === 'model' && typeof bisaSuara === 'function' && bisaSuara() ? `<button type="button" class="bacakan" data-bacakan="${i}" aria-label="Bacakan jawaban ini" title="Bacakan">🔊</button>` : ''}${r.memori ? '<small class="tanda-lokal">🧠 dari memori Kak Nala</small>' : r.lokal ? '<small class="tanda-lokal">tutor lokal</small>' : ''}</div>`).join('');
   }
   box.scrollTop = box.scrollHeight;
   const c = bacaAI();
@@ -935,6 +935,7 @@ async function kirimChat(teks, tingkat = 1, otomatis = false) {
   S.chat[k].push({ peran: 'model', teks: hasil.teks, lokal: hasil.sumber === 'lokal', memori: hasil.sumber === 'memori' });
   if (S.chat[k].length > 40) S.chat[k] = S.chat[k].slice(-40);
   simpan(); gambarChat();
+  if (typeof setelahBalasNala === 'function') setelahBalasNala(hasil.teks);
   if (hasil.galat) toast(hasil.sumber === 'memori' ? 'AI tidak tersambung — Kak Nala menjawab dari memori' : 'AI tidak tersambung: ' + hasil.galat, 'peringatan');
   sedangKirim = false;
 }
@@ -948,6 +949,7 @@ function pasangTutor() {
   $$('.chip-cepat button').forEach(b => b.onclick = () => kirimChat(b.dataset.pesan, +b.dataset.tingkat, true));
   $('#bBersihChat').onclick = () => { if (confirm('Hapus percakapan ini?')) { S.chat[kunciChat()] = []; simpan(); gambarChat(); } };
   document.addEventListener('keydown', e => { if (e.key === 'Escape') tutupTutor(); });
+  if (typeof pasangSuara === 'function') pasangSuara();
 }
 
 /* ---------------- Uji Nalar ---------------- */

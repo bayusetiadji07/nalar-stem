@@ -122,3 +122,6 @@ module.exports = async function handler(req, res) {
   if (fatal) return res.status(502).json({ error: fatal });
   return res.status(503).json({ error: `Semua model AI sedang sibuk atau kuota habis. Coba lagi sebentar. (${galat.join('; ')})` });
 };
+
+// dipakai juga oleh api/suara.js (kunci Gemini guru kelas untuk suara Leda)
+module.exports.kunciGuru = kunciGuru;
