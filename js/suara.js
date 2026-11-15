@@ -37,12 +37,45 @@ function teksUntukDibaca(t) {
     .replace(/\s+/g, ' ').trim();
 }
 
-let audioLeda = null, ledaIstirahat = 0, nomorBaca = 0;
+let ledaIstirahat = 0, nomorBaca = 0;
+// HP (Chrome/Safari) hanya mengizinkan audio diputar dekat dengan ketukan pengguna, padahal suara Leda
+// butuh beberapa detik untuk dibuat. Karena itu SATU pemutar dibuka kuncinya saat murid mengetuk di
+// jendela Kak Nala (memutar sunyi sesaat), lalu pemutar yang sama dipakai untuk suara Leda.
+const pemutar = new Audio();
+pemutar.preload = 'auto';
+let pemutarTerbuka = false;
+const audioTersimpan = new Map(); // teks → data URL (putar ulang tanpa menunggu server)
+function wavSunyi() {
+  const n = 2400, b = new Uint8Array(44 + n * 2), v = new DataView(b.buffer), tulis = (o, s) => [...s].forEach((c, i) => b[o + i] = c.charCodeAt(0));
+  tulis(0, 'RIFF'); v.setUint32(4, 36 + n * 2, true); tulis(8, 'WAVEfmt '); v.setUint32(16, 16, true); v.setUint16(20, 1, true); v.setUint16(22, 1, true);
+  v.setUint32(24, 24000, true); v.setUint32(28, 48000, true); v.setUint16(32, 2, true); v.setUint16(34, 16, true); tulis(36, 'data'); v.setUint32(40, n * 2, true);
+  let s = ''; b.forEach(x => { s += String.fromCharCode(x); });
+  return 'data:audio/wav;base64,' + btoa(s);
+}
+const SUNYI = wavSunyi();
+function bukaKunciAudio() {
+  if (pemutarTerbuka) return;
+  try {
+    pemutar.src = SUNYI;
+    const p = pemutar.play();
+    if (p && p.then) p.then(() => { pemutarTerbuka = true; }).catch(() => { /* coba lagi pada ketukan berikutnya */ });
+  } catch (e) { /* abaikan */ }
+  // suara bawaan HP juga perlu "dibangunkan" lewat ketukan
+  try { if (bisaBicara()) { const u = new SpeechSynthesisUtterance(' '); u.volume = 0; speechSynthesis.speak(u); } } catch (e) { /* abaikan */ }
+}
+
 function hentikanBicara() {
   nomorBaca++;
-  if (audioLeda) { audioLeda.pause(); audioLeda = null; }
+  try { pemutar.pause(); } catch (e) { /* abaikan */ }
   if (bisaBicara()) speechSynthesis.cancel();
   tandaiBicara(false);
+}
+
+async function putarLeda(url, selesai) {
+  pemutar.onended = () => { pemutar.onended = null; selesai(); };
+  pemutar.onplay = () => tandaiBicara(true);
+  pemutar.src = url;
+  await pemutar.play();  // gagal (NotAllowedError) bila belum pernah dibuka lewat ketukan
 }
 
 // Suara utama: Gemini TTS "Leda" (perempuan, sama dengan video tutorial) lewat /api/suara.
@@ -56,8 +89,9 @@ async function bacakan(teks, lanjutDengar) {
     // dialog: lanjut mendengarkan bila laci masih terbuka dan murid tadi bicara lewat suara
     if (lanjutDengar && modeSuara && document.body.classList.contains('tutor-buka')) setTimeout(() => mulaiDengar(true), 350);
   };
+  let url = audioTersimpan.get(kalimat) || null;
   const bolehLeda = navigator.onLine && location.protocol !== 'file:' && bacaAI().sumber !== 'lokal' && Date.now() > ledaIstirahat;
-  if (bolehLeda) {
+  if (!url && bolehLeda) {
     tandaiBicara(true, 'menyiapkan');
     try {
       const r = await fetch('api/suara', { method: 'POST', headers: { 'Content-Type': 'application/json' }, signal: AbortSignal.timeout(25000),
@@ -65,17 +99,22 @@ async function bacakan(teks, lanjutDengar) {
       const d = await r.json().catch(() => ({}));
       if (no !== nomorBaca) return;               // sudah dihentikan/diganti saat menunggu
       if (r.ok && d.audio) {
-        audioLeda = new Audio('data:audio/wav;base64,' + d.audio);
-        audioLeda.onplay = () => tandaiBicara(true);
-        audioLeda.onended = () => { audioLeda = null; selesai(); };
-        audioLeda.onerror = () => { audioLeda = null; bacakanPeramban(kalimat, selesai); };
-        await audioLeda.play();
-        return;
-      }
-      if (r.status === 503) ledaIstirahat = Date.now() + 10 * 60 * 1000; // kuota habis → istirahat 10 menit
+        url = 'data:audio/wav;base64,' + d.audio;
+        audioTersimpan.set(kalimat, url);
+        if (audioTersimpan.size > 30) audioTersimpan.delete(audioTersimpan.keys().next().value);
+      } else if (r.status === 503) ledaIstirahat = Date.now() + 10 * 60 * 1000; // kuota habis → istirahat 10 menit
     } catch (e) {
       if (no !== nomorBaca) return;
       ledaIstirahat = Date.now() + 2 * 60 * 1000;
+    }
+  }
+  if (url) {
+    try { await putarLeda(url, selesai); return; }
+    catch (e) {
+      if (no !== nomorBaca) return;
+      tandaiBicara(false);
+      // HP menolak memutar tanpa ketukan: suara sudah siap, cukup ketuk 🔊 pada jawaban
+      if (e && e.name === 'NotAllowedError') { toast('Suara Kak Nala siap. Ketuk 🔊 di jawabannya untuk mendengarkan.'); return; }
     }
   }
   bacakanPeramban(kalimat, selesai);
@@ -176,6 +215,12 @@ function pasangSuara() {
     };
     aturModeSuara(modeSuara);
   }
+  // buka kunci pemutar audio pada ketukan pertama di jendela Kak Nala (syarat pemutaran di HP)
+  const laci = $('.laci-tutor'), fab = $('#fabTutor');
+  ['pointerdown', 'touchend', 'click'].forEach(jenis => {
+    if (laci) laci.addEventListener(jenis, bukaKunciAudio, true);
+    if (fab) fab.addEventListener(jenis, bukaKunciAudio, true);
+  });
   // putar ulang satu jawaban Kak Nala
   const isi = $('#chatIsi');
   if (isi) isi.addEventListener('click', e => {
