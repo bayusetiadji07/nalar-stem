@@ -50,16 +50,26 @@ function badanGemini(model, { sistem, riwayat, json }, pakaiThinking) {
   };
 }
 
-// Chat butuh cepat: model yang tidak menjawab dalam 7 dtk dilewati (penilaian JSON lebih panjang → 15 dtk).
-async function mintaGemini(kunci, model, permintaan, pakaiThinking) {
-  const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'x-goog-api-key': kunci },
-    body: JSON.stringify(badanGemini(model, permintaan, pakaiThinking)),
-    signal: AbortSignal.timeout(permintaan.json ? 15000 : 7000)
-  });
-  const d = await r.json().catch(() => ({}));
-  return { status: r.status, ok: r.ok, d };
+// Batas tunggu satu permintaan: 15 dtk (saat server Gemini padat, model lite pun bisa 5–9 dtk).
+// `batal` = sinyal dari luar (model lain dalam "lindung nilai" sudah menang).
+async function mintaGemini(kunci, model, permintaan, pakaiThinking, batal) {
+  const ctl = new AbortController();
+  const waktu = setTimeout(() => ctl.abort(new Error('waktu habis')), 15000);
+  const henti = () => ctl.abort(new Error('dibatalkan'));
+  if (batal) { if (batal.aborted) henti(); else batal.addEventListener('abort', henti, { once: true }); }
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': kunci },
+      body: JSON.stringify(badanGemini(model, permintaan, pakaiThinking)),
+      signal: ctl.signal
+    });
+    const d = await r.json().catch(() => ({}));
+    return { status: r.status, ok: r.ok, d };
+  } finally {
+    clearTimeout(waktu);
+    if (batal) batal.removeEventListener('abort', henti);
+  }
 }
 
 // Model yang kuotanya habis (429) atau terlalu lambat diistirahatkan sementara per kunci, agar pertanyaan
@@ -67,36 +77,75 @@ async function mintaGemini(kunci, model, permintaan, pakaiThinking) {
 const istirahat = new Map(); // "kunci-akhir/model" → sampai kapan dilewati
 const kunciIstirahat = (kunci, model) => `${kunci.slice(-6)}/${model}`;
 
+// Satu percobaan ke satu model. Hasil: { teks, model } | { blokir } | { fatal } | { gagal }
+async function cobaSatu(kunci, model, permintaan, galat, label, batal) {
+  try {
+    let h = await mintaGemini(kunci, model, permintaan, true, batal);
+    if (h.status === 429) istirahat.set(kunciIstirahat(kunci, model), Date.now() + 15 * 60 * 1000);
+    if (h.status === 503) istirahat.set(kunciIstirahat(kunci, model), Date.now() + 2 * 60 * 1000);
+    // Pengaturan "thinking" ditolak model tertentu → ulangi sekali tanpa pengaturan itu.
+    if (h.status === 400 && !/API key/i.test((h.d.error && h.d.error.message) || '')) h = await mintaGemini(kunci, model, permintaan, false, batal);
+    if (h.ok) {
+      const c = h.d.candidates && h.d.candidates[0];
+      const teks = c && c.content && c.content.parts ? c.content.parts.map(p => p.text || '').join('') : '';
+      if (teks) return { teks, model };
+      if (c && c.finishReason === 'SAFETY') return { blokir: true };
+      galat.push(`${label}/${model}: balasan kosong`);
+      return { gagal: true };
+    }
+    galat.push(`${label}/${model}: ${h.status}`);
+    // kunci tidak valid / ditolak → tidak ada gunanya mencoba model lain dengan kunci ini
+    if (!COBA_LAGI.includes(h.status)) return { fatal: (h.d.error && h.d.error.message) || `status ${h.status}` };
+    return { gagal: true };
+  } catch (e) {
+    if (batal && batal.aborted) return { gagal: true }; // kalah balapan, bukan karena modelnya lambat
+    galat.push(`${label}/${model}: ${e.message}`);
+    // terlalu lambat (waktu habis) → istirahatkan 5 menit
+    istirahat.set(kunciIstirahat(kunci, model), Date.now() + 5 * 60 * 1000);
+    return { gagal: true };
+  }
+}
+
+// "Lindung nilai bertahap": model pertama dicoba; bila 3 dtk belum menjawab, model berikutnya ikut dicoba
+// (maks. 3 berjalan bersamaan); model yang gagal langsung diganti model berikutnya. Jawaban pertama yang
+// berhasil dipakai, sisanya dibatalkan. Cepat saat server normal, tetap berhasil saat server Gemini padat.
+function lindungNilai(kunci, urut, permintaan, galat, label, mulai, jeda, maks) {
+  return new Promise(selesai => {
+    let idx = 0, aktif = 0, beres = false;
+    const ctl = [], gagal = [];
+    const akhiri = h => { if (beres) return; beres = true; clearInterval(t); ctl.forEach(c => c.abort()); selesai(h); };
+    const mulaiSatu = () => {
+      if (beres || idx >= urut.length || aktif >= maks) return false;
+      const c = new AbortController(); ctl.push(c); aktif++;
+      cobaSatu(kunci, urut[idx++], permintaan, galat, label, c.signal).then(h => {
+        aktif--;
+        if (beres) return;
+        if (h.teks || h.blokir || h.fatal) return akhiri(h);
+        gagal.push(h);
+        if (!mulaiSatu() && aktif === 0) akhiri({ gagal: true });
+      });
+      return true;
+    };
+    mulaiSatu();
+    const t = setInterval(() => {
+      if (Date.now() - mulai > BATAS_TOTAL_MS) { galat.push('batas waktu total'); return akhiri({ gagal: true }); }
+      mulaiSatu();
+    }, jeda);
+  });
+}
+
 // Jalankan rantai model dengan satu kunci. Hasil: { teks, model } | { galat, fatal, blokir }
+// Chat: lindung nilai (model tambahan tiap 3 dtk). Penilaian/rencana (JSON): tiap 6 dtk, maks. 2 bersamaan.
 async function cobaRantai(kunci, daftar, permintaan, mulai, galat, label) {
   // model yang sedang istirahat dipindah ke belakang (tetap dicoba bila semua lainnya gagal)
   const sekarang = Date.now();
   const urut = [...daftar.filter(m => (istirahat.get(kunciIstirahat(kunci, m)) || 0) < sekarang), ...daftar.filter(m => (istirahat.get(kunciIstirahat(kunci, m)) || 0) >= sekarang)];
-  for (const model of urut) {
-    if (Date.now() - mulai > BATAS_TOTAL_MS) { galat.push('batas waktu total'); return { galat: true }; }
-    try {
-      let h = await mintaGemini(kunci, model, permintaan, true);
-      if (h.status === 429) istirahat.set(kunciIstirahat(kunci, model), Date.now() + 15 * 60 * 1000);
-      if (h.status === 503) istirahat.set(kunciIstirahat(kunci, model), Date.now() + 2 * 60 * 1000);
-      // Pengaturan "thinking" ditolak model tertentu → ulangi sekali tanpa pengaturan itu.
-      if (h.status === 400 && !/API key/i.test((h.d.error && h.d.error.message) || '')) h = await mintaGemini(kunci, model, permintaan, false);
-      if (h.ok) {
-        const c = h.d.candidates && h.d.candidates[0];
-        const teks = c && c.content && c.content.parts ? c.content.parts.map(p => p.text || '').join('') : '';
-        if (teks) return { teks, model };
-        if (c && c.finishReason === 'SAFETY') return { blokir: true };
-        galat.push(`${label}/${model}: balasan kosong`);
-        continue;
-      }
-      galat.push(`${label}/${model}: ${h.status}`);
-      // kunci tidak valid / ditolak → tidak ada gunanya mencoba model lain dengan kunci ini
-      if (!COBA_LAGI.includes(h.status)) return { galat: true, fatal: (h.d.error && h.d.error.message) || `status ${h.status}` };
-    } catch (e) {
-      galat.push(`${label}/${model}: ${e.message}`);
-      // terlalu lambat (waktu habis) → istirahatkan 5 menit
-      if (/abort|timeout/i.test(e.name + ' ' + e.message)) istirahat.set(kunciIstirahat(kunci, model), Date.now() + 5 * 60 * 1000);
-    }
-  }
+  const h = permintaan.json
+    ? await lindungNilai(kunci, urut, permintaan, galat, label, mulai, 6000, 2)
+    : await lindungNilai(kunci, urut, permintaan, galat, label, mulai, 3000, 3);
+  if (h.teks) return h;
+  if (h.blokir) return { blokir: true };
+  if (h.fatal) return { galat: true, fatal: h.fatal };
   return { galat: true };
 }
 

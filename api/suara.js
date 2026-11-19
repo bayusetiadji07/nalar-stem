@@ -6,7 +6,8 @@
 // Masukan: { teks, kode? }  Keluaran: { audio: <WAV base64>, model } | { error }
 const { kunciGuru } = require('./tutor.js');
 
-const MODEL_TTS = ['gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts', 'gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts'];
+// urut dari yang tercepat (diukur 19 Nov 2026: 3.1/3.8 ± 4 dtk untuk 4 dtk audio; 2.5 ± 9,5 dtk)
+const MODEL_TTS = ['gemini-3.1-flash-tts-preview', 'gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-2.5-flash-preview-tts'];
 const SUARA = 'Leda';
 const simpanan = new Map(); // teks → { audio, model, waktu }
 const habis = new Map();    // "label/model" → waktu kuota habis (dilewati 30 menit)

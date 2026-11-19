@@ -15,6 +15,13 @@ const bisaSuara = () => location.protocol !== 'file:' || bisaBicara();
 
 let modeSuara = false, pengenal = null, mendengar = false, dariSuara = false, suaraId = null;
 try { modeSuara = localStorage.getItem(SUARA_SIMPAN) === '1'; } catch (e) { /* abaikan */ }
+// jenis suara (Pengaturan AI): 'leda' = Gemini TTS alami (ada jeda), 'perangkat' = suara bawaan HP (instan)
+let jenisSuara = 'leda';
+try { jenisSuara = localStorage.getItem('nalarstem-suara-jenis') === 'perangkat' ? 'perangkat' : 'leda'; } catch (e) { /* abaikan */ }
+function aturJenisSuara(j) {
+  jenisSuara = j === 'perangkat' ? 'perangkat' : 'leda';
+  try { localStorage.setItem('nalarstem-suara-jenis', jenisSuara); } catch (e) { /* abaikan */ }
+}
 
 // pilih suara berbahasa Indonesia (utamakan suara perempuan / Google)
 function pilihSuara() {
@@ -99,13 +106,27 @@ function ambilLeda(teks) {
     .catch(() => { ledaIstirahat = Date.now() + 2 * 60 * 1000; return null; });
 }
 
-// Potong jawaban: kalimat pembuka (pendek, cepat dibuat) + sisanya.
-// Kak Nala mulai bicara begitu potongan pertama siap (± 5 dtk), sisanya dibuat bersamaan lalu menyambung.
+// Potong jawaban menjadi ≤ 3 potongan yang makin panjang: (1) frasa pembuka sampai koma/titik pertama
+// (sangat pendek → suara siap ± 2 dtk), (2) kalimat berikutnya, (3) sisanya. Semua dibuat BERSAMAAN;
+// waktu buat suara ± sama dengan panjang audionya, jadi potongan berikut biasanya siap saat yang
+// sebelumnya selesai diputar → Kak Nala cepat mulai bicara dan menyambung tanpa jeda.
+// Pembuatan suara butuh ± 3,5 dtk ongkos tetap + ± sepanjang audionya. Agar tidak ada jeda di tengah,
+// panjang tiap potongan dibatasi ≤ (panjang potongan pertama + total potongan sebelumnya); potongan
+// pertama ≥ 25 huruf. Maks. 4 potongan (hemat kuota), sisa digabung ke potongan terakhir.
 function potongJawaban(kalimat) {
-  const bagian = kalimat.match(/[^.!?]+[.!?]*\s*/g) || [kalimat];
-  let awal = '';
-  while (bagian.length && (awal.length < 40 || !awal)) awal += bagian.shift();
-  return [awal.trim(), bagian.join('').trim()];
+  const unit = kalimat.match(/[^,.!?;:]+[,.!?;:]*\s*/g) || [kalimat];
+  const hasil = [];
+  let p = '';
+  while (unit.length && (p.trim().length < 25 || !p)) p += unit.shift();
+  hasil.push(p.trim());
+  while (unit.length) {
+    if (hasil.length === 3) { hasil.push(unit.join('').trim()); break; }
+    const batas = hasil[0].length + hasil.reduce((a, x) => a + x.length, 0);
+    let q = unit.shift();
+    while (unit.length && (q + unit[0]).trim().length <= batas) q += unit.shift();
+    hasil.push(q.trim());
+  }
+  return hasil.filter(Boolean);
 }
 
 // Suara utama: Gemini TTS "Leda" (perempuan, sama dengan video tutorial) lewat /api/suara.
@@ -119,30 +140,37 @@ async function bacakan(teks, lanjutDengar) {
     // dialog: lanjut mendengarkan bila laci masih terbuka dan murid tadi bicara lewat suara
     if (lanjutDengar && modeSuara && document.body.classList.contains('tutor-buka')) setTimeout(() => mulaiDengar(true), 350);
   };
-  // jawaban yang pernah diputar utuh → langsung
-  const [awal, sisa] = audioTersimpan.has(kalimat) ? [kalimat, ''] : potongJawaban(kalimat);
+  // pilihan "Suara perangkat" → langsung bicara tanpa menunggu server
+  if (jenisSuara === 'perangkat' && bisaBicara()) { bacakanPeramban(kalimat, selesai); return; }
+  // jawaban yang pernah diputar utuh → langsung; selain itu dipotong dan semua potongan dibuat bersamaan
+  const potongan = audioTersimpan.has(kalimat) ? [kalimat] : potongJawaban(kalimat);
   tandaiBicara(true, 'menyiapkan');
-  const janjiAwal = ambilLeda(awal), janjiSisa = sisa ? ambilLeda(sisa) : Promise.resolve(null); // keduanya dibuat bersamaan
-  const urlAwal = await janjiAwal;
+  const janji = potongan.map(p => ambilLeda(p));
+  const urlPertama = await janji[0];
   if (no !== nomorBaca) return;
-  if (!urlAwal) { bacakanPeramban(kalimat, selesai); return; }
-  const lanjutSisa = async () => {
+  if (!urlPertama) { bacakanPeramban(kalimat, selesai); return; }
+  // putar potongan ke-i, lalu sambung ke berikutnya (yang gagal → suara HP untuk sisa kalimat)
+  const putar = async (i, url) => {
     if (no !== nomorBaca) return;
-    if (!sisa) return selesai();
-    tandaiBicara(true, 'menyiapkan');
-    const urlSisa = await janjiSisa;
-    if (no !== nomorBaca) return;
-    if (!urlSisa) return bacakanPeramban(sisa, selesai);
-    try { await putarLeda(urlSisa, selesai); } catch (e) { bacakanPeramban(sisa, selesai); }
+    const lanjut = async () => {
+      if (no !== nomorBaca) return;
+      if (i + 1 >= potongan.length) return selesai();
+      tandaiBicara(true, 'menyiapkan');
+      const berikut = await janji[i + 1];
+      if (no !== nomorBaca) return;
+      if (!berikut) return bacakanPeramban(potongan.slice(i + 1).join(' '), selesai);
+      putar(i + 1, berikut);
+    };
+    try { await putarLeda(url, lanjut); }
+    catch (e) {
+      if (no !== nomorBaca) return;
+      tandaiBicara(false);
+      // HP menolak memutar tanpa ketukan: suara sudah siap, cukup ketuk 🔊 pada jawaban
+      if (e && e.name === 'NotAllowedError') { toast('Suara Kak Nala siap. Ketuk 🔊 di jawabannya untuk mendengarkan.'); return; }
+      bacakanPeramban(potongan.slice(i).join(' '), selesai);
+    }
   };
-  try { await putarLeda(urlAwal, lanjutSisa); }
-  catch (e) {
-    if (no !== nomorBaca) return;
-    tandaiBicara(false);
-    // HP menolak memutar tanpa ketukan: suara sudah siap, cukup ketuk 🔊 pada jawaban
-    if (e && e.name === 'NotAllowedError') { toast('Suara Kak Nala siap. Ketuk 🔊 di jawabannya untuk mendengarkan.'); return; }
-    bacakanPeramban(kalimat, selesai);
-  }
+  putar(0, urlPertama);
 }
 
 function bacakanPeramban(kalimat, selesai) {
@@ -241,7 +269,7 @@ async function mulaiRekam(otomatis) {
   perekam = new MediaRecorder(aliran, jenis ? { mimeType: jenis } : undefined);
   const potongan = [];
   perekam.ondataavailable = e => { if (e.data && e.data.size) potongan.push(e.data); };
-  // deteksi diam: berhenti otomatis ±1,5 dtk setelah murid selesai bicara (maks 20 dtk)
+  // deteksi diam: berhenti otomatis ±1 dtk setelah murid selesai bicara (maks 20 dtk)
   let adaSuara = false, sunyiSejak = 0, ctx = null, cek = null;
   const mulai = Date.now();
   try {
@@ -254,7 +282,7 @@ async function mulaiRekam(otomatis) {
       const rms = Math.sqrt(buf.reduce((a, x) => a + x * x, 0) / buf.length);
       const t = Date.now();
       if (rms > 0.02) { adaSuara = true; sunyiSejak = 0; } else if (adaSuara && !sunyiSejak) sunyiSejak = t;
-      if ((adaSuara && sunyiSejak && t - sunyiSejak > 1500) || t - mulai > 20000 || (!adaSuara && t - mulai > 8000)) { if (perekam.state === 'recording') perekam.stop(); }
+      if ((adaSuara && sunyiSejak && t - sunyiSejak > 1000) || t - mulai > 20000 || (!adaSuara && t - mulai > 8000)) { if (perekam.state === 'recording') perekam.stop(); }
     }, 100);
   } catch (e) { adaSuara = true; setTimeout(() => { if (perekam && perekam.state === 'recording') perekam.stop(); }, 10000); }
   perekam.onstop = async () => {

@@ -931,7 +931,10 @@ async function kirimChat(teks, tingkat = 1, otomatis = false) {
   const riwayat = S.chat[k].map((r, i, a) => ({ peran: r.peran, teks: i === a.length - 1 ? `[Tingkat petunjuk: ${tingkat}] ${r.teks}` : r.teks }));
   const K = KONTEKS_TUTOR;
   const info = { misi: K.jenis === 'misi' ? K.m.id : K.jenis, langkah: K.jenis === 'misi' ? K.L.id : '', pertanyaan: teks };
-  const hasil = await tutorBalas(teksKonteks(), S.profil.nama, riwayat, info);
+  // Mode suara: jawaban lebih ringkas agar suara Kak Nala cepat dibuat dan enak didengar
+  const suaraAktif = typeof modeSuara !== 'undefined' && modeSuara;
+  const konteks = teksKonteks() + (suaraAktif ? '\n\nMODE SUARA: jawabanmu akan DIBACAKAN dengan suara kepada murid. Jawab maksimal 40 kata dalam 2–3 kalimat pendek yang enak didengar, tanpa daftar berpoin, tanpa simbol atau rumus rumit, tetap diakhiri TEPAT SATU pertanyaan pemantik.' : '');
+  const hasil = await tutorBalas(konteks, S.profil.nama, riwayat, info);
   S.chat[k].push({ peran: 'model', teks: hasil.teks, lokal: hasil.sumber === 'lokal', memori: hasil.sumber === 'memori' });
   if (S.chat[k].length > 40) S.chat[k] = S.chat[k].slice(-40);
   simpan(); gambarChat();
@@ -1257,6 +1260,14 @@ function halPengaturan() {
     <p id="statusMemori" class="redup">Memeriksa salinan memori…</p>
     <div class="aksi-lembar"><button type="button" class="tombol" id="bPerbaruiMemori">🔄 Perbarui salinan offline</button><a class="tombol" href="#/kurasi">🔐 Kurasi memori (guru)</a></div>
   </div>
+  ${typeof aturJenisSuara === 'function' ? `<div class="kartu prosa">
+    <h3>🔊 Suara Kak Nala</h3>
+    <p class="redup kecil">Dipakai saat <b>Mode suara</b> (ikon 🔊 di jendela Kak Nala) menyala.</p>
+    <fieldset class="pilihan-sumber" id="pilihSuara">
+      <label><input type="radio" name="jenisSuara" value="leda" ${jenisSuara === 'leda' ? 'checked' : ''}><span><b>Suara Leda (alami)</b><small>Suara perempuan yang sama dengan video tutorial. Butuh internet; ada jeda beberapa detik saat suara dibuat, dan kuota hariannya terbatas (otomatis beralih ke suara perangkat bila habis).</small></span></label>
+      <label><input type="radio" name="jenisSuara" value="perangkat" ${jenisSuara === 'perangkat' ? 'checked' : ''}><span><b>Suara perangkat (lebih cepat)</b><small>Memakai suara bawaan HP/laptop (mis. Google Bahasa Indonesia). Langsung bicara begitu jawaban muncul, tanpa jeda dan tanpa kuota.</small></span></label>
+    </fieldset>
+  </div>` : ''}
   <div class="kartu prosa" id="kartuOffline">
     <h3>📲 Pasang aplikasi &amp; pakai tanpa internet</h3>
     <p>Setelah dibuka sekali saat ada sinyal, NalarSTEM tersimpan di perangkat ini dan bisa dibuka tanpa internet: misi, laboratorium maya, Uji Nalar, praktik nyata, presentasi, dan portofolio. Saat offline, Kak Nala menjawab dari salinan memori dan tutor lokal; jejak untuk guru terkirim otomatis begitu online lagi.</p>
@@ -1276,6 +1287,7 @@ function halPengaturan() {
   };
   tulisStatusMemori();
   tulisStatusOffline();
+  $$('#pilihSuara input').forEach(r => r.onchange = () => { aturJenisSuara(r.value); toast(r.value === 'perangkat' ? 'Kak Nala memakai suara perangkat (lebih cepat).' : 'Kak Nala memakai suara Leda.'); });
   $('#bPasang2').hidden = !ajakanPasang;
   $('#bPasang2').onclick = pasangAplikasi;
   $('#bPerbaruiMemori').onclick = async () => {
