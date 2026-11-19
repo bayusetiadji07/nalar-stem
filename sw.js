@@ -8,7 +8,7 @@
    - /api/* (Kak Nala AI, memori, jejak) selalu lewat jaringan, tidak disimpan.
    VERSI dan DAFTAR_SIMPAN diperbarui otomatis oleh: node alat/perbarui-sw.js
    ========================================================= */
-const VERSI = 'nalarstem-0fc1db2e';
+const VERSI = 'nalarstem-5edc7406';
 const DAFTAR_SIMPAN = [
   './',
   'index.html',

@@ -22,6 +22,12 @@ function aturJenisSuara(j) {
   jenisSuara = j === 'perangkat' ? 'perangkat' : 'leda';
   try { localStorage.setItem('nalarstem-suara-jenis', jenisSuara); } catch (e) { /* abaikan */ }
 }
+// Tautan demo (mis. disematkan di slide presentasi): ?suara=perangkat|leda → Mode suara langsung aktif
+// dengan jenis suara itu (penyimpanan iframe terpisah dari tab biasa, jadi diatur lewat alamat).
+try {
+  const q = new URLSearchParams(location.search).get('suara');
+  if (q === 'perangkat' || q === 'leda') { aturJenisSuara(q); modeSuara = true; localStorage.setItem(SUARA_SIMPAN, '1'); }
+} catch (e) { /* abaikan */ }
 
 // pilih suara berbahasa Indonesia (utamakan suara perempuan / Google)
 function pilihSuara() {
