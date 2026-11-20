@@ -886,7 +886,7 @@ function teksKonteks() {
   const k = KONTEKS_TUTOR;
   if (k.jenis === 'misi') return konteksMisi(k.m, ms(k.m.id), k.L);
   if (k.jenis === 'kuis') return `Murid sedang mengerjakan "Uji Nalar": soal pilihan ganda tentang berpikir kritis dalam IPA (mengevaluasi klaim/hoaks, variabel, korelasi vs sebab-akibat, membaca grafik, kesimpulan berbasis bukti).${k.soal ? `\nSoal yang ditanyakan: ${k.soal}` : ''}`;
-  return 'Murid membuka Kak Nala dari halaman umum aplikasi NalarSTEM (pembelajaran IPA berbasis STEM untuk SMP). Bantu pertanyaan IPA-nya secara Sokratik dan sarankan ia mencoba Misi STEM.';
+  return 'Murid membuka Kak Nala dari halaman umum aplikasi NalarSTEM (pembelajaran IPA berbasis STEM untuk SMP). Bantu pertanyaan IPA-nya secara Sokratik dan sarankan ia mencoba Misi STEM di menu Misi (jangan mengarang nama misi).';
 }
 
 /* ---------------- Laci AI Tutor ---------------- */
@@ -928,12 +928,13 @@ async function kirimChat(teks, tingkat = 1, otomatis = false) {
   const box = $('#chatIsi');
   box.insertAdjacentHTML('beforeend', '<div class="gelembung nala mengetik"><span></span><span></span><span></span></div>');
   box.scrollTop = box.scrollHeight;
-  const riwayat = S.chat[k].map((r, i, a) => ({ peran: r.peran, teks: i === a.length - 1 ? `[Tingkat petunjuk: ${tingkat}] ${r.teks}` : r.teks }));
+  // Pengingat di pesan terakhir: model cadangan (lite) lebih patuh pada instruksi yang paling dekat dengan pertanyaan
+  const riwayat = S.chat[k].map((r, i, a) => ({ peran: r.peran, teks: i === a.length - 1 ? `[Tingkat petunjuk: ${tingkat}] [Pengingat untuk Kak Nala: jangan sebut jawaban/nama/istilah/rumusnya, tuntun dengan pertanyaan balik. Kecuali: bila murid sudah menebak/menyebut jawaban yang tepat, benarkan dan puji; dan soal keselamatan] ${r.teks}` : r.teks }));
   const K = KONTEKS_TUTOR;
   const info = { misi: K.jenis === 'misi' ? K.m.id : K.jenis, langkah: K.jenis === 'misi' ? K.L.id : '', pertanyaan: teks };
   // Mode suara: jawaban lebih ringkas agar suara Kak Nala cepat dibuat dan enak didengar
   const suaraAktif = typeof modeSuara !== 'undefined' && modeSuara;
-  const konteks = teksKonteks() + (suaraAktif ? '\n\nMODE SUARA: jawabanmu akan DIBACAKAN dengan suara kepada murid. Jawab maksimal 40 kata dalam 2–3 kalimat pendek yang enak didengar, tanpa daftar berpoin, tanpa simbol atau rumus rumit, tetap diakhiri TEPAT SATU pertanyaan pemantik.' : '');
+  const konteks = teksKonteks() + (suaraAktif ? '\n\nMODE SUARA: jawabanmu akan DIBACAKAN dengan suara kepada murid. Balas maksimal 40 kata dalam 2–3 kalimat pendek yang enak didengar, tanpa daftar berpoin, tanpa simbol atau rumus rumit. Tetap Sokratik: jangan sebut jawabannya, akhiri dengan TEPAT SATU pertanyaan pemantik yang menuntun.' : '');
   const hasil = await tutorBalas(konteks, S.profil.nama, riwayat, info);
   S.chat[k].push({ peran: 'model', teks: hasil.teks, lokal: hasil.sumber === 'lokal', memori: hasil.sumber === 'memori' });
   if (S.chat[k].length > 40) S.chat[k] = S.chat[k].slice(-40);
