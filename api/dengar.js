@@ -2,7 +2,8 @@
 // mis. di Edge, Brave, Opera, Firefox). Masukan: { audio: base64, mime, kode? }  Keluaran: { teks } | { error }
 const { kunciGuru } = require('./tutor.js');
 
-const MODEL = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-3.5-flash-lite'];
+// gemini-3.5-transcribe: model khusus transkripsi (diuji 20 Nov 2026: ± 2 dtk, lebih akurat), menolak pengaturan thinking
+const MODEL = ['gemini-3.5-transcribe', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-3.5-flash-lite'];
 const PERINTAH = 'Transkripsikan ucapan berbahasa Indonesia dalam audio ini persis seperti yang diucapkan, dengan ejaan dan tanda baca yang wajar. Tulis HANYA teks transkripsinya, tanpa komentar atau tanda kutip. Bila tidak ada ucapan yang jelas, tulis persis: (kosong)';
 
 module.exports = async function handler(req, res) {
@@ -29,7 +30,7 @@ module.exports = async function handler(req, res) {
           method: 'POST', headers: { 'Content-Type': 'application/json', 'x-goog-api-key': kunci },
           body: JSON.stringify({
             contents: [{ parts: [{ inlineData: { mimeType: mime, data: audio } }, { text: PERINTAH }] }],
-            generationConfig: { temperature: 0, maxOutputTokens: 400, ...(/lite/.test(model) ? {} : { thinkingConfig: { thinkingBudget: 0 } }) }
+            generationConfig: { temperature: 0, maxOutputTokens: 400, ...(/lite|transcribe/.test(model) ? {} : { thinkingConfig: { thinkingBudget: 0 } }) }
           }),
           signal: AbortSignal.timeout(15000)
         });

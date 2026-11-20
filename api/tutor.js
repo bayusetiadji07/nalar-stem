@@ -4,8 +4,10 @@
 // Rantai cadangan model: bila satu model sibuk (503), kuota habis (429), atau sudah ditutup (404),
 // otomatis mencoba model berikutnya.
 // Diuji 26 Okt 2026: 3.6/3.5 Flash stabil ± 1,2 dtk; 3.7/3.8 Flash sering sibuk (503/timeout) → hanya bila dipilih.
-const MODEL_DAFTAR = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-2.5-flash'];
-const MODEL_IZIN = [...MODEL_DAFTAR, 'gemini-3.8-flash', 'gemini-3.7-flash'];
+// Diuji 20 Nov 2026: Gemini 4 Hydrogen bisa dengan kunci gratis (kadang padat/503 → otomatis diistirahatkan 2 menit);
+// Gemini 4 Argon/Carbon/Neon & Omni 1.1/1.2 Flash hanya untuk kunci berbayar (kunci gratis langsung 429) → hanya bila dipilih.
+const MODEL_DAFTAR = ['gemini-3.6-flash', 'gemini-4-hydrogen', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-2.5-flash'];
+const MODEL_IZIN = [...MODEL_DAFTAR, 'gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-4-argon', 'gemini-4-carbon', 'gemini-4-neon', 'gemini-omni-1.2-flash', 'gemini-omni-1.1-flash'];
 const BATAS_TOTAL_MS = 45000; // hentikan rantai cadangan setelah ± 45 detik
 const COBA_LAGI = [404, 429, 500, 503];
 

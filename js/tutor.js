@@ -8,10 +8,15 @@
 
 const AI_KUNCI_SIMPAN = 'nalarstem-ai';
 // Rantai cadangan (diuji 26 Okt 2026): model stabil & cepat lebih dulu.
-const MODEL_DAFTAR = ['gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-2.5-flash'];
+const MODEL_DAFTAR = ['gemini-3.6-flash', 'gemini-4-hydrogen', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-2.5-flash'];
 const MODEL_PILIHAN = [
   ['gemini-3.6-flash', 'Gemini 3.6 Flash (disarankan, tercepat)'],
-  ['gemini-3.8-flash', 'Gemini 3.8 Flash (terbaru, sering sibuk)'],
+  ['gemini-4-hydrogen', 'Gemini 4 Hydrogen (terbaru, kadang sibuk)'],
+  ['gemini-4-neon', 'Gemini 4 Neon (perlu kunci berbayar)'],
+  ['gemini-4-carbon', 'Gemini 4 Carbon (perlu kunci berbayar)'],
+  ['gemini-4-argon', 'Gemini 4 Argon (perlu kunci berbayar)'],
+  ['gemini-omni-1.2-flash', 'Gemini Omni 1.2 Flash (perlu kunci berbayar)'],
+  ['gemini-3.8-flash', 'Gemini 3.8 Flash (sering sibuk)'],
   ['gemini-3.7-flash', 'Gemini 3.7 Flash (baru, sering sibuk)'],
   ['gemini-3.5-flash', 'Gemini 3.5 Flash'],
   ['gemini-3.5-flash-lite', 'Gemini 3.5 Flash-Lite (hemat kuota)'],
