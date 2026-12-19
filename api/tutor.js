@@ -6,8 +6,11 @@
 // Diuji 26 Okt 2026: 3.6/3.5 Flash stabil ± 1,2 dtk; 3.7/3.8 Flash sering sibuk (503/timeout) → hanya bila dipilih.
 // Diuji 20 Nov 2026: Gemini 4 Hydrogen bisa dengan kunci gratis (kadang padat/503 → otomatis diistirahatkan 2 menit);
 // Gemini 4 Argon/Carbon/Neon & Omni 1.1/1.2 Flash hanya untuk kunci berbayar (kunci gratis langsung 429) → hanya bila dipilih.
-const MODEL_DAFTAR = ['gemini-3.6-flash', 'gemini-4-hydrogen', 'gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-lite-latest', 'gemini-flash-latest', 'gemini-2.5-flash'];
-const MODEL_IZIN = [...MODEL_DAFTAR, 'gemini-3.8-flash', 'gemini-3.7-flash', 'gemini-4-argon', 'gemini-4-carbon', 'gemini-4-neon', 'gemini-omni-1.2-flash', 'gemini-omni-1.1-flash'];
+// Dicek 19 Des 2026 dengan dokumentasi resmi Google: gemini-4-argon dipensiunkan (dialihkan ke Carbon sejak 15 Des 2026);
+// gemini-2.5-flash deprecated (dibelokkan ke 3.5-flash-lite); gemini-3.5-flash, 3.7-flash & omni-1.1-flash tidak lagi terdaftar;
+// gemini-helium ditambahkan — gratis di semua paket menurut halaman paket Google, belum diuji panggilan nyata.
+const MODEL_DAFTAR = ['gemini-3.6-flash', 'gemini-4-hydrogen', 'gemini-helium', 'gemini-3.5-flash-lite', 'gemini-3.1-flash-lite', 'gemini-flash-latest'];
+const MODEL_IZIN = [...MODEL_DAFTAR, 'gemini-3.8-flash', 'gemini-4-carbon', 'gemini-4-neon'];
 const BATAS_TOTAL_MS = 45000; // hentikan rantai cadangan setelah ± 45 detik
 const COBA_LAGI = [404, 429, 500, 503];
 
