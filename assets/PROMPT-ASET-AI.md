@@ -156,6 +156,11 @@ Illustration of a small home tempeh workshop next to an Indonesian school: on a 
 Illustration of Indonesian junior high school students (white shirts, navy/blue trousers and skirts, some girls in white hijab) in a bright school science lab doing a greenhouse effect experiment: two identical clear plastic bottles side by side on a wooden table, one labeled "UDARA" and one labeled "CO2", each with a small thermometer, an incandescent desk lamp shining warm light on both from the same distance, a third bottle with vinegar and baking soda connected by a thin tube to the CO2 bottle, students recording temperatures on a clipboard. Through the window: a coastal village with a sea wall, slightly flooded street from high tide, and a dry hot sky. Soft friendly digital illustration, warm colors with teal and amber accents, no text other than the two bottle labels, landscape 3:2.
 ```
 
+### `misi-troli.jpg` — Troli Pengangkut Ikan di Pasir (misi ke-25)
+```
+Illustration of a fishing village beach in East Java in the early morning: a wooden fishing boat has just landed at the water's edge on the left, and a collector's pickup truck waits on a paved road far on the right, with a wide stretch of loose dry sand between them. In the foreground two junior high students and a fisherman pull a homemade cart loaded with a crate of fresh fish — a simple wooden box on four wide wheels wrapped with strips of old rubber tyre, moving easily and leaving only a shallow track in the sand. One student pulls a rope held with open hands, another reads a hanging spring scale (dynamometer) clipped between the rope and the cart. Behind them, a discarded plain wooden sled without wheels has dug a deep furrow in the sand, showing the old way. A small green arrow in the pulling direction and a small red arrow against it suggest pulling force and friction. Soft morning light, calm sea and more boats on the horizon.
+```
+
 ## 4. Hiasan & ilustrasi pendukung
 
 ### `uji-nalar.webp` — halaman Uji Nalar (16:9)
@@ -201,3 +206,13 @@ Gaya sama dengan sampul misi, rasio 3:2, TANPA tulisan/label (label dibuat lewat
 ### Ilustrasi materi semua misi (6 Nov 2026, ChatGPT, percakapan yang sama)
 `materi-<id>.jpg` untuk 23 misi, dipasang lewat `ILUSTRASI` di js/materi.js ([keterangan, indeks bagian]). Gaya: "sama persis dengan gambar sebelumnya (2D anime cat air hangat, garis tegas, warna cerah, pesisir Jawa Timur), 3:2, TANPA tulisan". Isi singkat:
 penjernih (4 panel cara memisahkan campuran) · pendingin (konduksi/konveksi/radiasi + kotak es nelayan) · pengering (para-para vs pengering surya) · garam (tambak bertingkat & meja kristalisasi) · kompos (4 panel daur kompos sekolah) · sejuk (potongan kelas: atap terang, plafon foil, ventilasi silang, roster, pohon) · mangrove (api-api & bakau, ombak teredam, menanam bibit) · hidroponik (rak paralon + LED merah-biru) · angin (kincir mini pos ronda + PLTB) · nyamuk (4 panel daur hidup + perangkap) · perahu (perahu drum saat rob + plastisin bola vs perahu) · roketair (lomba roket air + pompa bermanometer) · jembatan (jembatan rangka baja + model stik berbeban) · pesawat (takal & tuas di tambak garam) · optik (proyektor kardus di kelas gelap) · bunyi (sasando Rote + sasando mini kardus) · gempa (model di meja getar + rumah kayu berpengaku vs bata retak) · boraks (uji kertas kunyit kuning vs merah bata) · tetes (jeriken tinggi, selang bercabang, pot cabai bermulsa) · listrik (lampu LED paralel baterai AA saat padam) · magnet (derek elektromagnet memilah besi dari aluminium) · tempe (4 panel proses tempe + inset hifa) · iklim (4 panel: rob, kemarau, asap pabrik, mitigasi mangrove & panel surya).
+
+### Tambahan misi ke-25 (21 Des 2026) — `materi-troli.jpg`
+Sudah dibuat dengan ChatGPT dan terdaftar di `ILUSTRASI` (js/materi.js) pada indeks bagian 4 ("Tekanan pada pasir dan penerapan roda"). Prompt yang dipakai:
+```
+Four-panel illustration (2x2) about friction and force in a coastal East Java village, same style as the previous ones (warm 2D watercolor anime, bold clean lines, bright colors), 3:2, NO text or labels:
+1) a plain wooden sled dragged over loose sand, digging a deep furrow, the puller leaning hard with a taut rope;
+2) the same load on round bamboo rollers, rolling easily over the sand with a shallow track;
+3) a cart with wide rubber-wrapped wheels staying on top of the sand next to a cart with thin narrow wheels sunk deep into it, side by side for comparison;
+4) a close-up of a cart axle: a drop of oil on the hub, the wheel spinning freely, with a hand turning it lightly.
+```
