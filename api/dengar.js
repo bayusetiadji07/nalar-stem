@@ -2,8 +2,12 @@
 // mis. di Edge, Brave, Opera, Firefox). Masukan: { audio: base64, mime, kode? }  Keluaran: { teks } | { error }
 const { kunciGuru } = require('./tutor.js');
 
-// gemini-3.5-transcribe: model khusus transkripsi (diuji 20 Nov 2026: ± 2 dtk, lebih akurat), menolak pengaturan thinking
-const MODEL = ['gemini-3.5-transcribe', 'gemini-3.6-flash', 'gemini-3.5-flash', 'gemini-flash-latest', 'gemini-2.5-flash', 'gemini-3.5-flash-lite'];
+// Model khusus transkripsi didahulukan; keduanya cocok dengan penjaga /lite|transcribe/ di bawah (tanpa pengaturan thinking).
+// gemini-3.5-transcribe diuji 20 Nov 2026: ± 2 dtk, lebih akurat.
+// Dicek 19 Des 2026: gemini-transcribe-1 (rilis 10 Des 2026) adalah pengganti resmi yang disarankan Google untuk
+// gemini-3.5-transcribe — gratis 30 permintaan/menit, 300/hari; belum diuji di sini, jadi 3.5 tetap dipakai sebagai cadangan.
+// gemini-3.5-flash & gemini-2.5-flash dibuang: tidak lagi terdaftar / sudah deprecated.
+const MODEL = ['gemini-transcribe-1', 'gemini-3.5-transcribe', 'gemini-3.6-flash', 'gemini-3.5-flash-lite', 'gemini-flash-latest'];
 const PERINTAH = 'Transkripsikan ucapan berbahasa Indonesia dalam audio ini persis seperti yang diucapkan, dengan ejaan dan tanda baca yang wajar. Tulis HANYA teks transkripsinya, tanpa komentar atau tanda kutip. Bila tidak ada ucapan yang jelas, tulis persis: (kosong)';
 
 module.exports = async function handler(req, res) {

@@ -7,7 +7,10 @@
 const { kunciGuru } = require('./tutor.js');
 
 // urut dari yang tercepat (diukur 19 Nov 2026: 3.1/3.8 ± 4 dtk untuk 4 dtk audio; 2.5 ± 9,5 dtk)
-const MODEL_TTS = ['gemini-3.1-flash-tts-preview', 'gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-2.5-flash-preview-tts'];
+// Dicek 19 Des 2026: 3.8 Flash TTS & 3.8 Flash-Lite TTS kini model yang didukung dan sama cepatnya, jadi didahulukan.
+// gemini-3.1-flash-tts-preview & gemini-2.5-flash-preview-tts dijadwalkan ditutup 30 Jan 2027 (pengganti resmi: 3.8 Flash TTS
+// atau 3.8 Flash-Lite TTS) — tetap ditaruh di belakang sampai tanggal itu karena menambah jatah kuota gratis yang kecil.
+const MODEL_TTS = ['gemini-3.8-flash-lite-tts', 'gemini-3.8-flash-tts', 'gemini-3.1-flash-tts-preview', 'gemini-2.5-flash-preview-tts'];
 const SUARA = 'Leda';
 const simpanan = new Map(); // teks → { audio, model, waktu }
 const habis = new Map();    // "label/model" → waktu kuota habis (dilewati 30 menit)
