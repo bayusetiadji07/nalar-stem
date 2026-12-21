@@ -4,6 +4,47 @@
    ========================================================= */
 MISI.push(
   {
+    id: 'troli',
+    judul: 'Troli Pengangkut Ikan di Pasir',
+    ikon: '🛒',
+    kelas: 'Kelas 7 · Gerak & Gaya (Gaya Gesek, Resultan Gaya, GLB)',
+    warna: '#0d9488',
+    ringkas: 'Rancang alat pengangkut agar 30 kg ikan dapat ditarik satu murid melewati pasir pantai tanpa terbenam.',
+    kisah: 'Perahu nelayan Besuki merapat di bibir pantai, tetapi mobil pengepul hanya bisa menunggu di <b>jalan sejauh 40 m</b> dari tepi air. Setiap pagi <b>30 kg</b> ikan dipikul melewati <b>pasir gembur</b>: punggung nelayan sakit, ikan tumpah, dan esnya keburu mencair. Kelompok nelayan meminta kelasmu merancang <b>alat pengangkut</b> yang cukup ditarik <b>satu murid</b> dengan gaya tetap <b>± 120 N</b>, sampai di jalan <b>paling lama 45 detik</b>, dan tumpuannya <b>tidak terbenam</b> di pasir.',
+    kriteria: [
+      'Gaya gesek yang harus dilawan paling besar 120 N',
+      'Jarak 40 m ditempuh paling lama 45 detik',
+      'Tumpuan terbenam di pasir paling dalam 3 cm'
+    ],
+    kendala: ['Biaya paling banyak Rp 60.000 (bahan bekas boleh dipakai)', 'Penarik hanya satu murid, gaya tariknya tetap ± 120 N'],
+    konsep: `
+      <p><b>Gaya gesek</b> muncul ketika dua permukaan bersentuhan dan saling bergeser. Arahnya selalu <b>berlawanan dengan arah gerak</b>, sehingga gaya gesek selalu menghambat troli yang ditarik ke depan.</p>
+      <p>Besarnya gaya gesek bergantung pada <b>kekasaran permukaan</b> dan <b>berat benda</b> yang menekan permukaan itu, bukan pada luas alasnya. Menyeret papan langsung di atas pasir menimbulkan <b>gesekan luncur</b> yang besar. Memakai <b>rol</b> atau <b>roda</b> menggantinya dengan <b>gesekan guling</b> yang jauh lebih kecil, dan <b>pelumas</b> pada poros mengurangi gesekan di dalam roda itu sendiri.</p>
+      <p class="rumus">F resultan = F tarik − f gesek · a = F resultan ÷ massa</p>
+      <p>Bila gaya tarik <b>sama besar</b> dengan gaya gesek, resultan gayanya <b>nol</b>: troli diam atau bergerak lurus beraturan. Bila gaya tarik <b>lebih besar</b>, resultannya mempercepat troli (gerak lurus berubah beraturan) sampai laju jalan tercapai, lalu geraknya menjadi tetap.</p>
+      <p>Di pasir ada satu hal lagi: beban yang bertumpu pada permukaan <b>sempit</b> akan <b>terbenam</b>. Roda yang terbenam harus terus mendaki gundukan pasir di depannya, sehingga gaya gesek melonjak. Tumpuan yang <b>lebih lebar</b> menyebarkan beban sehingga troli tetap di atas pasir.</p>
+      <p class="peringatan">⚠️ Jangan menarik troli dengan tali yang dililitkan ke tangan atau leher. Uji muatan memakai pasir atau air dalam wadah tertutup, bukan teman sekelas.</p>`,
+    kataKunci: ['gaya', 'gesek', 'gesekan', 'gaya gesek', 'resultan', 'resultan gaya', 'newton', 'massa', 'berat', 'percepatan', 'glb', 'glbb', 'roda', 'rol', 'pelumas', 'tumpuan', 'terbenam', 'diam', 'tarik', 'dorong', 'kecepatan', 'laju'],
+    variabel: [
+      { id: 'tumpu', label: 'Cara menumpu beban', tipe: 'select', awal: 'seret', opsi: [['seret', 'Papan diseret'], ['rol', 'Rol bambu bergulir'], ['roda', 'Beroda']] },
+      { id: 'lebar', label: 'Lebar tumpuan', tipe: 'select', awal: 'sempit', opsi: [['sempit', 'Sempit (± 3 cm)'], ['lebar', 'Dilapis ban bekas (± 10 cm)']] },
+      { id: 'jumlah', label: 'Jumlah roda/rol', tipe: 'range', min: 2, max: 4, step: 1, satuan: 'buah', awal: 2 },
+      { id: 'poros', label: 'Poros roda', tipe: 'select', awal: 'kering', opsi: [['kering', 'Tanpa pelumas'], ['lumas', 'Dilumasi']] },
+      { id: 'muatan', label: 'Muatan ikan', tipe: 'range', min: 5, max: 40, step: 5, satuan: 'kg', awal: 30 },
+      { id: 'lintas', label: 'Lintasan', tipe: 'select', awal: 'gembur', opsi: [['gembur', 'Pasir gembur kering'], ['basah', 'Pasir basah padat'], ['paving', 'Jalan paving']] }
+    ],
+    keluaran: [
+      { id: 'berat', label: 'Berat total', satuan: 'N' },
+      { id: 'terbenam', label: 'Tumpuan terbenam', satuan: 'cm' },
+      { id: 'gesek', label: 'Gaya gesek', satuan: 'N' },
+      { id: 'resultan', label: 'Resultan gaya', satuan: 'N' },
+      { id: 'percepatan', label: 'Percepatan awal', satuan: 'm/s²' },
+      { id: 'laju', label: 'Laju tetap', satuan: 'm/s' },
+      { id: 'waktu', label: 'Waktu tempuh 40 m', satuan: 'detik' },
+      { id: 'biaya', label: 'Biaya', satuan: 'Rp' }
+    ]
+  },
+  {
     id: 'pengering',
     judul: 'Pengering Ikan Asin Tenaga Surya',
     ikon: '🐟',
@@ -407,6 +448,54 @@ MISI.push(
 );
 
 Object.assign(NYATA, {
+  troli: {
+    waktu: '2 × 40 menit (membuat model + uji tarik di bak pasir)',
+    alat: [
+      'Papan tipis/triplek atau kardus tebal ± 25 × 35 cm sebagai bak muatan',
+      'Roda sesuai rancangan: tutup kaleng, roda mainan bekas, atau potongan pipa PVC; tusuk sate besar/pipa kecil sebagai poros',
+      'Rol bambu atau pensil bulat 3–4 batang (bila rancanganmu memakai rol)',
+      'Potongan ban dalam bekas atau karet sandal untuk melebarkan tumpuan, lem tembak, lakban',
+      'Neraca pegas (dinamometer) 0–20 N atau timbangan gantung digital untuk mengukur gaya tarik',
+      'Bak/nampan besar berisi pasir setebal 5 cm, penggaris, stopwatch HP',
+      'Beban uji: kantong pasir 1–2 kg (bukan teman sekelas)'
+    ],
+    keselamatan: [
+      'Tali penarik dipegang dengan tangan terbuka — JANGAN dililitkan ke jari, pergelangan, atau leher.',
+      'Lem tembak panas; poros dari tusuk sate dipotong dan diamplas ujungnya agar tidak menusuk.',
+      'Uji di atas meja rendah atau lantai, dan jaga kaki tidak berada di jalur troli yang ditarik.',
+      'Bersihkan pasir yang tumpah agar lantai tidak licin.'
+    ],
+    langkah: [
+      'Buat bak muatan dari papan/kardus, lalu timbang massa troli kosong.',
+      'Pasang tumpuan sesuai rancangan: papan polos (diseret), rol bambu, atau roda pada poros.',
+      'Bila rancanganmu memakai tumpuan lebar, lapisi roda/rol dengan ban dalam bekas selebar rancangan.',
+      'Ratakan pasir di bak setebal 5 cm, lalu letakkan troli bermuatan 1 kg di atasnya.',
+      'Tarik mendatar dengan neraca pegas pelan-pelan. Catat gaya saat troli MULAI bergerak dan gaya saat bergerak tetap.',
+      'Ukur kedalaman jejak tumpuan di pasir dengan penggaris, lalu catat waktu menempuh 3 m.',
+      'Ulangi dengan mengubah SATU variabel saja (misalnya lebar tumpuan), lalu bandingkan urutannya dengan prediksi simulasi.'
+    ],
+    takaran: v => {
+      const h = hitungTroli(v);
+      return [
+        `Tumpuan: ${TUMPU_TROLI[v.tumpu].nama}, lebar ${LEBAR_TROLI[v.lebar].w} cm${v.tumpu === 'seret' ? '' : `, ${v.jumlah} buah`}.`,
+        `Lintasan ${LINTAS_TROLI[v.lintas].nama}; muatan ${v.muatan} kg + troli ${MASSA_TROLI[v.tumpu]} kg → berat ${h.berat} N.`,
+        `Model kelas memakai muatan 1 kg (± 1/30 muatan asli), jadi gaya tariknya ikut mengecil ± 30 kali: perkirakan ${fx(h.gesek / 30, 1)} N pada neraca pegas.`,
+        `Prediksi simulasi: gaya gesek ${h.gesek} N, resultan ${h.resultan} N, terbenam ${fx(h.terbenam)} cm${h._bergerak ? `, sampai dalam ${fx(h.waktu)} detik` : ' — troli tidak bergerak'}.`
+      ];
+    },
+    ukur: [
+      { id: 'tarikDiam', label: 'Gaya tarik saat mulai bergerak (model 1 kg)', satuan: 'N' },
+      { id: 'tarikJalan', label: 'Gaya tarik saat bergerak tetap (model 1 kg)', satuan: 'N' },
+      { id: 'jejak', label: 'Kedalaman jejak tumpuan', satuan: 'cm' },
+      { id: 'waktu3m', label: 'Waktu menempuh 3 m', satuan: 'detik' }
+    ],
+    masalah: [
+      { gejala: 'Troli tidak mau bergerak sama sekali', kunci: 'tidak bergerak|diam|berat|macet|tidak jalan', petunjuk: ['Bandingkan gaya tarikmu dengan gaya gesek di simulasi: mana yang lebih besar, dan berapa resultannya?', 'Cara menumpu beban mana yang mengubah gesekan luncur menjadi gesekan guling?'] },
+      { gejala: 'Roda terbenam dan membuat alur di pasir', kunci: 'terbenam|amblas|tenggelam|alur|masuk pasir', petunjuk: ['Pada lebar tumpuan berapa jejakmu paling dangkal? Apa yang terjadi pada gaya gesek saat tumpuan terbenam?', 'Apakah menambah jumlah roda mengubah kedalaman jejaknya di simulasi?'] },
+      { gejala: 'Roda berputar seret atau berdecit', kunci: 'seret|decit|berisik|poros|macet', petunjuk: ['Di bagian mana gesekan itu terjadi: antara roda dan pasir, atau antara roda dan porosnya?', 'Apa yang terjadi pada gaya gesek bila poros dilumasi di simulasi?'] },
+      { gejala: 'Gaya di neraca pegas jauh berbeda dari simulasi', kunci: 'beda|tidak sama|jauh|selisih|meleset', petunjuk: ['Ingat model kelas hanya bermuatan 1 kg, sedangkan simulasi memakai 30 kg — bandingkan URUTANNYA, bukan angkanya.', 'Apakah tarikanmu benar-benar mendatar? Tarikan yang miring ke atas mengurangi tekanan pada pasir.'] }
+    ]
+  },
   pengering: {
     waktu: '2 × 40 menit membuat + 2 hari penjemuran (pengamatan pagi–siang–sore)',
     alat: [
@@ -847,6 +936,28 @@ Object.assign(NYATA, {
 });
 
 UJI_NALAR.push(
+  {
+    ind: 'analisis',
+    soal: 'Dua troli bermuatan sama ditarik di pasir gembur. Troli A memakai 4 roda selebar 3 cm dan jejaknya 9 cm; troli B memakai 4 roda selebar 10 cm dan jejaknya 2 cm. Gaya tarik troli B ternyata jauh lebih kecil. Analisis yang paling tepat adalah …',
+    opsi: [
+      'Roda A terbenam dalam, sehingga harus terus mendaki gundukan pasir dan gaya geseknya melonjak.',
+      'Roda A lebih sempit sehingga luas sentuhannya kecil, dan gaya gesek selalu mengecil bila luas sentuhan mengecil.',
+      'Roda B lebih lebar sehingga beratnya berkurang, dan berat yang kecil membuat gaya geseknya ikut mengecil.',
+      'Kedua troli sebenarnya sama saja, dan perbedaan gaya tarik itu hanya berasal dari kesalahan pembacaan alat.'
+    ],
+    bahas: 'Gaya gesek bergantung pada kekasaran dan berat, bukan luas sentuhan. Tumpuan sempit membuat roda terbenam, dan roda yang terbenam harus mendaki pasir sehingga tarikannya jauh lebih berat.'
+  },
+  {
+    ind: 'evaluasi',
+    soal: 'Seorang murid berkata, "Troli saya ditarik dengan gaya 120 N dan gaya geseknya juga tepat 120 N, jadi troli pasti melaju makin lama makin cepat." Penilaian yang paling tepat adalah …',
+    opsi: [
+      'Keliru: kedua gaya itu saling meniadakan, sehingga resultannya nol dan lajunya tidak bertambah.',
+      'Tepat: gaya tarik 120 N sudah bekerja pada troli, sehingga troli pasti bertambah cepat setiap detik.',
+      'Tepat: gaya gesek hanya bekerja saat troli masih diam, jadi setelah berjalan troli terus dipercepat.',
+      'Keliru: dua gaya yang sama besar membuat troli berbalik arah, sehingga trolinya bergerak mundur.'
+    ],
+    bahas: 'Resultan gaya = 120 N − 120 N = 0. Resultan nol berarti troli diam atau bergerak lurus beraturan; percepatan hanya muncul bila resultannya tidak nol.'
+  },
   {
     ind: 'evaluasi',
     soal: 'Seorang penjual mengklaim, "Ikan asin saya dijemur di bawah plastik tertutup rapat tanpa lubang, jadi paling cepat kering karena paling panas." Penilaian yang paling tepat adalah …',

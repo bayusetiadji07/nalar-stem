@@ -876,3 +876,151 @@ function gambarIklim(ctx, W, H, v, h, p) {
 Object.assign(SIM, {
   iklim: { hitung: hitungIklim, kriteria: kriteriaIklim, gambar: gambarIklim, sumbuX: ['jarak', 'soda', 'waktu'], sumbuY: ['selisih', 'tCo2', 'tAir', 'biaya'] }
 });
+
+/* ---------------------------------------------------------
+   25. TROLI IKAN DI PASIR — gaya gesek, resultan gaya & GLBB → GLB
+   f gesek = μ × berat. μ ditentukan cara menumpu beban (diseret = gesekan luncur,
+   rol/roda = gesekan guling), keadaan lintasan, pelumasan poros, dan seberapa dalam
+   tumpuan terbenam (roda yang terbenam harus mendaki pasir → μ naik).
+   Penarik memberi gaya tetap 120 N: resultan = 120 − f.
+   Resultan ≤ 0 → troli diam. Resultan > 0 → dipercepat (a = R/m) sampai laju tetap,
+   lalu bergerak lurus beraturan sampai 40 m. Laju tetap dibatasi tenaga satu murid (± 90 W).
+   --------------------------------------------------------- */
+const TUMPU_TROLI = {
+  seret: { nama: 'Papan diseret', mu: 0.62, harga: 3000 },
+  rol: { nama: 'Rol bambu bergulir', mu: 0.22, harga: 12000 },
+  roda: { nama: 'Beroda', mu: 0.09, harga: 20000 }
+};
+const LEBAR_TROLI = { sempit: { nama: 'Sempit (± 3 cm)', w: 3, harga: 0 }, lebar: { nama: 'Dilapis ban bekas (± 10 cm)', w: 10, harga: 6000 } };
+const LINTAS_TROLI = {
+  gembur: { nama: 'Pasir gembur kering', f: 1, daya: 0.8, warna: '#fde68a' },
+  basah: { nama: 'Pasir basah padat', f: 0.68, daya: 2, warna: '#d6b98c' },
+  paving: { nama: 'Jalan paving', f: 0.42, daya: 20, warna: '#cbd5e1' }
+};
+const MASSA_TROLI = { seret: 6, rol: 8, roda: 8 };
+const F_TARIK_TROLI = 120, JARAK_TROLI = 40, DAYA_MURID = 90;
+
+function luasTumpuTroli(v) {
+  const w = LEBAR_TROLI[v.lebar].w, n = +v.jumlah;
+  return v.tumpu === 'seret' ? 60 * w * 4 : v.tumpu === 'rol' ? n * 40 * w : n * 5 * w;
+}
+function hitungTroli(v) {
+  const T = TUMPU_TROLI[v.tumpu], Li = LINTAS_TROLI[v.lintas];
+  const m = +v.muatan + MASSA_TROLI[v.tumpu], berat = m * 10;
+  const tekan = berat / luasTumpuTroli(v);
+  const terbenam = jepit(1.2 * tekan / Li.daya, 0, 12);
+  const lumas = v.tumpu === 'roda' && v.poros === 'lumas' ? 0.8 : 1;
+  const mu = T.mu * Li.f * (1 + 0.22 * terbenam) * lumas;
+  const gesek = mu * berat, resultan = F_TARIK_TROLI - gesek, bergerak = resultan > 0;
+  const a = bergerak ? resultan / m : 0;
+  const laju = bergerak ? Math.min(1.2, DAYA_MURID / gesek) : 0;
+  let waktu = 0;
+  if (bergerak) {
+    const s1 = laju * laju / (2 * a);
+    waktu = s1 >= JARAK_TROLI ? Math.sqrt(2 * JARAK_TROLI / a) : laju / a + (JARAK_TROLI - s1) / laju;
+  }
+  const biaya = 10000 + T.harga + (v.tumpu === 'roda' ? LEBAR_TROLI[v.lebar].harga * +v.jumlah / 2 : LEBAR_TROLI[v.lebar].harga) + (lumas < 1 ? 3000 : 0);
+  return {
+    berat: Math.round(berat), terbenam: bulat(terbenam, 1), gesek: Math.round(gesek),
+    resultan: Math.round(resultan), percepatan: bulat(a, 2), laju: bulat(laju, 2),
+    waktu: bergerak ? bulat(waktu, 1) : '—', biaya,
+    _bergerak: bergerak, _amblas: terbenam > 3, _mu: mu, _m: m
+  };
+}
+function kriteriaTroli(v, h) {
+  return [
+    { teks: 'Gaya gesek ≤ 120 N (kuat ditarik satu murid)', lulus: h.gesek <= F_TARIK_TROLI, nilai: `${h.gesek} N dari 120 N` },
+    { teks: 'Jarak 40 m ditempuh ≤ 45 detik', lulus: h._bergerak && h.waktu <= 45, nilai: h._bergerak ? `${fx(h.waktu)} detik` : 'tidak bergerak' },
+    { teks: 'Tumpuan terbenam ≤ 3 cm', lulus: h.terbenam <= 3, nilai: `${fx(h.terbenam)} cm` },
+    { teks: 'Biaya ≤ Rp 60.000', lulus: h.biaya <= 60000, nilai: rp(h.biaya) }
+  ];
+}
+function gambarTroli(ctx, W, H, v, h, p) {
+  const Li = LINTAS_TROLI[v.lintas], lebarBan = LEBAR_TROLI[v.lebar].w;
+  const tanah = Math.round(H * 0.4), jalanW = 34;
+  langit(ctx, W, H, true);
+  matahari(ctx, W - 38, 34, 16, p);
+  awan(ctx, 26, 92, 0.45);
+  // laut di kaki langit + perahu nelayan
+  ctx.fillStyle = '#38bdf8'; ctx.fillRect(0, tanah - 14, W, 14);
+  ctx.fillStyle = '#0ea5e9'; ctx.fillRect(0, tanah - 14, W * 0.5, 14);
+  ctx.fillStyle = '#f8fafc'; ctx.beginPath(); ctx.moveTo(40, tanah - 16); ctx.lineTo(40, tanah - 38); ctx.lineTo(58, tanah - 16); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.moveTo(20, tanah - 16); ctx.lineTo(64, tanah - 16); ctx.lineTo(55, tanah - 8); ctx.lineTo(29, tanah - 8); ctx.closePath(); ctx.fill();
+  // pasir / lintasan
+  ctx.fillStyle = Li.warna; ctx.fillRect(0, tanah, W, H - tanah);
+  if (v.lintas === 'paving') {
+    ctx.strokeStyle = 'rgba(100,116,139,.4)'; ctx.lineWidth = 1;
+    for (let gx = 0; gx < W; gx += 24) { ctx.beginPath(); ctx.moveTo(gx, tanah); ctx.lineTo(gx, H); ctx.stroke(); }
+    for (let gy = tanah + 12; gy < H; gy += 12) { ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+  }
+  // jalan + mobil pengepul di ujung kanan
+  ctx.fillStyle = '#94a3b8'; ctx.fillRect(W - jalanW, tanah, jalanW, H - tanah);
+  ctx.fillStyle = '#1d4ed8'; ctx.fillRect(W - jalanW + 4, tanah + 22, 26, 14);
+  ctx.fillStyle = '#1e293b';
+  ctx.beginPath(); ctx.arc(W - jalanW + 10, tanah + 38, 4, 0, 7); ctx.fill();
+  ctx.beginPath(); ctx.arc(W - jalanW + 24, tanah + 38, 4, 0, 7); ctx.fill();
+  label(ctx, 'jalan', W - jalanW / 2, tanah + 10, { ukuran: 9, rata: 'center', warna: '#1f2937' });
+
+  const mulai = 74, selesai = W - jalanW - 56;
+  const maju = h._bergerak ? mulus(jepit(p, 0, 1)) : 0;
+  const x = mulai + maju * (selesai - mulai);
+  const benam = jepit(h.terbenam, 0, 12) * 2;
+  const dasar = tanah + 70 + benam;
+  // alur yang ditinggalkan tumpuan di pasir
+  if (benam > 1.5) { ctx.fillStyle = 'rgba(120,98,60,.3)'; ctx.fillRect(mulai - 14, tanah + 70, Math.max(0, x - mulai + 14), Math.min(14, benam)); }
+  // garis mulai + penanda jarak 40 m
+  ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(mulai - 18, tanah + 56); ctx.lineTo(mulai - 18, tanah + 82); ctx.stroke();
+  ctx.setLineDash([5, 5]); ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.moveTo(mulai - 18, dasar + 30); ctx.lineTo(W - jalanW, dasar + 30); ctx.stroke();
+  ctx.setLineDash([]);
+  label(ctx, '40 m', (mulai + W - jalanW) / 2, dasar + 30, { ukuran: 10, rata: 'center', warna: '#475569', latar: 'rgba(255,255,255,.85)' });
+
+  // troli: tumpuan dahulu, lalu bak muatan
+  const r = v.tumpu === 'seret' ? 0 : (lebarBan === 10 ? 11 : 7) * (v.tumpu === 'rol' ? 0.85 : 1);
+  const bakW = 78, bakH = 26, bakBawah = dasar - (v.tumpu === 'seret' ? 5 : 2 * r), bakAtas = bakBawah - bakH;
+  const n = v.tumpu === 'seret' ? 0 : +v.jumlah;
+  for (let k = 0; k < n; k++) {
+    const rx = x - (bakW / 2 - r - 5) + k * (bakW - 2 * r - 10) / Math.max(1, n - 1), ry = dasar - r;
+    ctx.fillStyle = v.tumpu === 'rol' ? '#a16207' : '#111827';
+    ctx.beginPath(); ctx.arc(rx, ry, r, 0, 7); ctx.fill();
+    if (lebarBan === 10) { ctx.strokeStyle = '#475569'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(rx, ry, r - 1.5, 0, 7); ctx.stroke(); }
+    ctx.strokeStyle = '#e5e7eb'; ctx.lineWidth = 1.5;
+    const a = maju * 24 + k;
+    ctx.beginPath(); ctx.moveTo(rx - Math.cos(a) * r * 0.65, ry - Math.sin(a) * r * 0.65); ctx.lineTo(rx + Math.cos(a) * r * 0.65, ry + Math.sin(a) * r * 0.65); ctx.stroke();
+    if (v.poros === 'lumas' && v.tumpu === 'roda') { ctx.fillStyle = '#facc15'; ctx.beginPath(); ctx.arc(rx, ry, 2.5, 0, 7); ctx.fill(); }
+  }
+  if (v.tumpu === 'seret') { ctx.fillStyle = '#78350f'; ctx.fillRect(x - bakW / 2 - 5, dasar - 6, bakW + 10, 6); }
+  ctx.fillStyle = '#92400e'; kotakBulat(ctx, x - bakW / 2, bakAtas, bakW, bakH, 5); ctx.fill();
+  const nIkan = jepit(Math.round(+v.muatan / 10), 1, 4);
+  for (let k = 0; k < nIkan; k++) {
+    const ix = x - bakW / 2 + 13 + k * (bakW - 26) / Math.max(1, nIkan - 1), iy = bakAtas - 4;
+    ctx.fillStyle = '#94a3b8'; ctx.beginPath(); ctx.ellipse(ix, iy, 8, 4.5, 0, 0, 7); ctx.fill();
+    ctx.beginPath(); ctx.moveTo(ix + 7, iy); ctx.lineTo(ix + 12, iy - 4); ctx.lineTo(ix + 12, iy + 4); ctx.closePath(); ctx.fill();
+  }
+  ctx.strokeStyle = '#334155'; ctx.lineWidth = 2;
+  ctx.beginPath(); ctx.moveTo(x + bakW / 2, bakAtas + 7); ctx.lineTo(x + bakW / 2 + 22, bakAtas - 7); ctx.stroke();
+
+  // gaya tarik (hijau, ke kanan) dan gaya gesek (merah, ke kiri)
+  const yT = bakAtas + 12, yG = dasar - 5;
+  const pT = Math.min(58, W - 10 - (x + bakW / 2 + 6));
+  if (pT > 14) panah(ctx, x + bakW / 2 + 6, yT, x + bakW / 2 + 6 + pT, yT, '#16a34a', 4);
+  label(ctx, 'F tarik 120 N', jepit(x + bakW / 2 + 8, 6, W - 96), yT - 17, { ukuran: 11, warna: '#15803d', latar: 'rgba(255,255,255,.9)' });
+  const pG = jepit(h.gesek / 4, 20, 58);
+  panah(ctx, x - bakW / 2 - 6, yG, Math.max(6, x - bakW / 2 - 6 - pG), yG, '#dc2626', 4);
+  label(ctx, `f gesek ${h.gesek} N`, jepit(x - bakW / 2 - 8 - pG, 6, W - 96), yG + 17, { ukuran: 11, warna: '#b91c1c', latar: 'rgba(255,255,255,.9)' });
+
+  // bilah ukur, keterangan gerak, dan keterangan rancangan
+  bilahNilai(ctx, 12, 28, 116, h.gesek, 400, h.gesek <= F_TARIK_TROLI ? '#16a34a' : '#dc2626', `gaya gesek ${h.gesek} N · batas 120`);
+  bilahNilai(ctx, 12, 60, 116, h.terbenam, 12, h._amblas ? '#dc2626' : '#0ea5e9', `terbenam ${fx(h.terbenam)} cm · batas 3`);
+  label(ctx, h._bergerak ? `resultan ${h.resultan} N → a = ${fx(h.percepatan, 2)} m/s²` : `resultan ${h.resultan} N → troli DIAM`,
+    W / 2, tanah - 30, { ukuran: 11, tebal: !h._bergerak, rata: 'center', warna: h._bergerak ? '#0f172a' : '#b91c1c', latar: 'rgba(255,255,255,.92)' });
+  label(ctx, `${TUMPU_TROLI[v.tumpu].nama} · ${lebarBan} cm · ${Li.nama}`, W / 2, H - 42, { ukuran: 10, rata: 'center', warna: '#334155', latar: 'rgba(255,255,255,.9)' });
+  if (p >= 1) {
+    const ok = kriteriaTroli(v, h).every(k => k.lulus);
+    hasilAkhir(ctx, W, H, h._bergerak ? `40 m: ${fx(h.waktu)} detik · benam ${fx(h.terbenam)} cm` : `Gesek ${h.gesek} N > tarikan 120 N → troli diam`, ok, h._bergerak);
+  }
+}
+Object.assign(SIM, {
+  troli: { hitung: hitungTroli, kriteria: kriteriaTroli, gambar: gambarTroli, sumbuX: ['muatan', 'jumlah'], sumbuY: ['gesek', 'resultan', 'terbenam'] }
+});

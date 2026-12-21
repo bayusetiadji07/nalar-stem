@@ -50,7 +50,60 @@ const SVG_PEMBATAS = `<svg viewBox="0 0 560 260" class="svg-materi" role="img" a
   <text class="fp-s" x="120" y="200">cahaya pembatas</text>
 </svg>`;
 
+const SVG_GAYA_TROLI = `<svg viewBox="0 0 600 250" class="svg-materi" role="img" aria-label="Diagram gaya pada troli: gaya tarik, gaya gesek, berat, dan gaya normal">
+  <rect x="0" y="0" width="600" height="250" fill="none"/>
+  <rect x="0" y="185" width="600" height="65" fill="#fde68a"/>
+  <line x1="0" y1="185" x2="600" y2="185" stroke="#d97706" stroke-width="2"/>
+  <rect x="215" y="105" width="170" height="52" rx="6" fill="#92400e"/>
+  <text x="300" y="137" text-anchor="middle" font-size="15" fill="#fff" font-weight="bold">muatan 30 kg</text>
+  <circle cx="250" cy="172" r="16" fill="#111827"/><circle cx="350" cy="172" r="16" fill="#111827"/>
+  <circle cx="250" cy="172" r="5" fill="#e5e7eb"/><circle cx="350" cy="172" r="5" fill="#e5e7eb"/>
+  <line x1="385" y1="118" x2="520" y2="118" stroke="#16a34a" stroke-width="5"/>
+  <polygon points="540,118 518,109 518,127" fill="#16a34a"/>
+  <text x="430" y="105" font-size="14" fill="#15803d" font-weight="bold">F tarik = 120 N</text>
+  <line x1="215" y1="150" x2="135" y2="150" stroke="#dc2626" stroke-width="5"/>
+  <polygon points="115,150 137,141 137,159" fill="#dc2626"/>
+  <text x="112" y="138" font-size="14" fill="#b91c1c" font-weight="bold">f gesek = 45 N</text>
+  <line x1="300" y1="157" x2="300" y2="222" stroke="#1d4ed8" stroke-width="4"/>
+  <polygon points="300,240 291,218 309,218" fill="#1d4ed8"/>
+  <text x="310" y="215" font-size="14" fill="#1d4ed8" font-weight="bold">berat (w)</text>
+  <line x1="300" y1="105" x2="300" y2="48" stroke="#7c3aed" stroke-width="4"/>
+  <polygon points="300,30 291,52 309,52" fill="#7c3aed"/>
+  <text x="310" y="45" font-size="14" fill="#6d28d9" font-weight="bold">gaya normal (N)</text>
+  <text x="300" y="22" text-anchor="middle" font-size="13" fill="#334155">Resultan mendatar = 120 N − 45 N = 75 N ke kanan</text>
+</svg>`;
+
 pasangMateri({
+  troli: bukuMateri('troli', {
+    pembuka: 'Memikul 30 kg ikan di pasir gembur terasa jauh lebih berat daripada mendorong gerobak di jalan paving, padahal beban yang diangkut sama saja. Yang berbeda adalah <b>gaya gesek</b> yang harus dilawan dan <b>resultan gaya</b> yang akhirnya menggerakkan beban itu.',
+    bagian: [
+      ['Gaya dan cara menggambarkannya', `<p><b>Gaya</b> adalah tarikan atau dorongan yang dapat mengubah <b>bentuk</b>, <b>arah gerak</b>, atau <b>kecepatan</b> benda. Satuannya <b>newton (N)</b>, dan besarnya diukur dengan <b>neraca pegas</b> (dinamometer). Berat 1 kg benda di permukaan bumi kira-kira 10 N.</p>
+        <p>Gaya digambarkan sebagai anak panah: <b>pangkalnya</b> di titik tangkap gaya, <b>arahnya</b> menunjukkan ke mana gaya bekerja, dan <b>panjangnya</b> mewakili besar gaya.</p>
+        ${mKotak('miskon', 'benda yang sedang bergerak tidak berarti "menyimpan gaya" di dalamnya. Gaya hanya ada selama ada yang menarik, mendorong, atau menggesek benda itu.')}`],
+      ['Gaya gesek: penghambat yang juga berguna', `${mGbr(SVG_GAYA_TROLI, 'Gambar 1. Gaya-gaya yang bekerja pada troli yang ditarik di pasir.')}
+        <p><b>Gaya gesek</b> timbul pada bidang sentuh dua permukaan yang bergeser, dan arahnya selalu <b>berlawanan dengan arah gerak</b>. Selama benda masih diam, bekerja <b>gesekan statis</b> yang besarnya mengikuti tarikan kita; setelah benda bergerak, bekerja <b>gesekan kinetis</b> yang biasanya sedikit lebih kecil.</p>
+        ${mTabel(['Jenis gesekan', 'Terjadi saat', 'Besarnya'], [['Luncur', 'permukaan saling meluncur, misalnya papan diseret', 'paling besar'], ['Guling', 'permukaan menggelinding, misalnya roda dan rol', 'jauh lebih kecil'], ['Di dalam poros', 'roda berputar pada porosnya', 'dapat dikecilkan dengan pelumas']])}
+        <p>Besar gaya gesek bergantung pada <b>kekasaran permukaan</b> dan <b>berat benda</b> yang menekan permukaan, <b>bukan</b> pada luas bidang sentuhnya.</p>
+        ${mKotak('miskon', 'melebarkan roda tidak memperkecil gaya gesek karena luasnya bertambah. Di pasir, roda lebar menolong karena roda tidak terbenam — bukan karena luas sentuhnya.')}`],
+      ['Resultan gaya dan keadaan gerak', `<p>Bila beberapa gaya bekerja pada satu benda, yang menentukan geraknya adalah <b>resultan gaya</b>: gaya-gaya yang <b>searah dijumlahkan</b>, yang <b>berlawanan arah dikurangkan</b>.</p>
+        ${mRumus('ΣF = F tarik − f gesek', 'ΣF = resultan gaya (N); hasil positif berarti resultan searah tarikan')}
+        <p>Bila <b>resultannya nol</b>, benda tetap diam atau terus bergerak lurus beraturan. Bila <b>resultannya tidak nol</b>, benda mengalami <b>percepatan</b>: makin besar resultannya makin besar percepatannya, dan makin besar massanya makin kecil percepatannya.</p>
+        ${mRumus('a = ΣF ÷ m', 'a = percepatan (m/s²), ΣF = resultan gaya (N), m = massa (kg)')}
+        ${mKotak('misi', 'bila gaya gesek trolimu sama besar atau lebih besar daripada tarikan 120 N, resultannya nol dan troli tidak akan bergerak sama sekali.')}`],
+      ['Gerak lurus: GLB dan GLBB', `<p><b>Kelajuan</b> menyatakan jarak yang ditempuh tiap satuan waktu.</p>
+        ${mRumus('v = s ÷ t', 'v = kelajuan (m/s), s = jarak (m), t = waktu (s)')}
+        <p>Gerak dengan kelajuan <b>tetap</b> disebut <b>gerak lurus beraturan (GLB)</b>; gerak dengan kelajuan yang <b>berubah teratur</b> disebut <b>gerak lurus berubah beraturan (GLBB)</b>. Troli yang mulai ditarik mengalami GLBB karena resultan gayanya mempercepat troli, lalu geraknya mendekati GLB setelah lajunya menyamai langkah penariknya.</p>
+        ${mKotak('tahukah', 'kelajuan jalan kaki orang dewasa sambil menarik beban hanya sekitar 1 m/s, jadi menempuh 40 m tetap perlu puluhan detik walaupun trolinya sangat ringan ditarik.')}`],
+      ['Tekanan pada pasir dan penerapan roda', `<p>Beban yang bertumpu pada permukaan sempit menimbulkan <b>tekanan</b> yang besar, sehingga tumpuan terbenam di pasir yang gembur.</p>
+        ${mRumus('p = F ÷ A', 'p = tekanan (N/m²), F = gaya tekan (N), A = luas bidang tumpu (m²)')}
+        <p>Roda yang terbenam harus terus mendaki gundukan pasir di depannya, sehingga gaya gesek melonjak. Memperlebar tumpuan atau menambah jumlah roda <b>menyebarkan beban</b>, menurunkan tekanan, dan membuat troli tetap berada di atas permukaan.</p>
+        <p>Prinsip yang sama dipakai pada ban traktor yang lebar, sepatu salju, kaki unta, roda gerobak pasar, serta <b>bantalan peluru</b> dan <b>pelumas</b> pada poros sepeda.</p>
+        ${mKotak('coba', 'tekan satu jari dan seluruh telapak tanganmu ke pasir dengan dorongan yang sama kuat. Bandingkan kedalaman bekasnya, lalu hubungkan dengan rumus tekanan.')}`]
+    ],
+    ringkas: [['Konsep', 'Inti'], ['Arah gaya gesek', 'selalu berlawanan dengan arah gerak benda'], ['Faktor gaya gesek', 'kekasaran permukaan dan berat benda, bukan luas sentuh'], ['Roda dan rol', 'mengubah gesekan luncur menjadi gesekan guling yang jauh lebih kecil'], ['ΣF = 0', 'benda diam atau bergerak lurus beraturan'], ['a = ΣF ÷ m', 'resultan besar mempercepat, massa besar memperlambat percepatan'], ['p = F ÷ A', 'tumpuan lebar menurunkan tekanan sehingga tidak terbenam']],
+    aman: 'jangan melilitkan tali penarik ke jari, pergelangan tangan, atau leher, dan pakailah kantong pasir sebagai beban uji, bukan teman sekelas.',
+    uji: [['Mengapa troli yang diseret jauh lebih berat ditarik daripada troli beroda, padahal muatannya sama?', 'Bandingkan gesekan luncur dengan gesekan guling.'], ['Gaya tarik 120 N dan gaya gesek 120 N bekerja pada satu troli. Bagaimana keadaan geraknya? Jelaskan.', 'Hitung dahulu resultan gayanya.'], ['Mengapa roda yang sempit justru membuat tarikan di pasir makin berat?', 'Hubungkan tekanan, kedalaman terbenam, dan gaya gesek.']]
+  }),
   penjernih: bukuMateri('penjernih', {
     pembuka: 'Air sungai yang keruh tampak seperti satu zat, padahal ia adalah <b>campuran</b>: air, butiran tanah, sisa daun, zat berbau, bahkan kuman. Kunci menjernihkannya adalah memahami <b>sifat setiap komponen campuran</b>, lalu memilih cara memisahkan yang tepat.',
     bagian: [
@@ -220,6 +273,7 @@ pasangMateri({
     uji: [['Mengapa daun tampak hijau?', 'Warna apa yang dipantulkan klorofil?'], ['Lampu sudah diperterang, tetapi pertumbuhan sawi tidak bertambah. Apa kemungkinan penyebabnya?', 'Ingat faktor pembatas.'], ['Mengapa larutan nutrisi yang terlalu pekat membuat daun layu?', 'Ke mana air bergerak ketika di luar akar lebih pekat?']]
   })
 }, {
+  troli: ['gaya', 'newton', 'neraca pegas', 'gaya gesek', 'gesekan luncur', 'gesekan guling', 'resultan gaya', 'percepatan', 'glb', 'glbb', 'kelajuan', 'tekanan', 'pelumas', 'gaya normal'],
   penjernih: ['campuran', 'heterogen', 'homogen', 'filtrasi', 'adsorpsi', 'sedimentasi', 'ukuran partikel', 'celah', 'kuman', 'rebus'],
   pendingin: ['suhu', 'kalor', 'konduksi', 'konveksi', 'radiasi', 'isolator', 'konduktor', 'kalor lebur', 'rongga udara'],
   pengering: ['radiasi', 'penguapan', 'kelembapan', 'konveksi', 'ventilasi', 'efek rumah kaca', 'warna gelap'],

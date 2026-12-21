@@ -3,6 +3,13 @@
    dibuktikan lagi di Langkah 6), manfaat, dan profesi terkait. Tujuan belajar diambil dari TES_MISI. */
 
 const APERSEPSI = {
+  troli: {
+    pemantik: 'Coba seret tasmu di lantai, lalu angkat dan letakkan di atas beberapa pensil bulat dan dorong lagi. Mengapa mendorongnya tiba-tiba terasa jauh lebih ringan, padahal isi tasnya sama saja?',
+    ingat: ['Gaya gesek selalu berarah berlawanan dengan arah gerak benda.', 'Benda bergerak makin cepat hanya bila resultan gayanya tidak nol.'],
+    tebak: { q: 'Bagian mana yang paling menentukan ringannya troli ditarik di pasir?', opsi: ['Jumlah rodanya', 'Lebar tumpuan rodanya', 'Cara menumpu beban: diseret, rol, atau roda'] },
+    manfaat: ['Membantu nelayan memindahkan hasil tangkapan tanpa memikul dan tanpa ikan tumpah.', 'Memahami alasan koper, gerobak pasar, dan alat berat memakai roda dengan lebar tertentu.'],
+    profesi: ['Perancang alat angkut', 'Teknisi mesin pertanian', 'Ahli ergonomi kerja']
+  },
   penjernih: {
     pemantik: 'Saat kemarau, banyak sumur di desa mengering. Pernahkah kamu melihat air sungai yang keruh kecokelatan? Bisakah air seperti itu dibuat jernih hanya dengan bahan di sekitar rumah?',
     ingat: ['Campuran adalah gabungan dua zat atau lebih yang sifat aslinya masih ada, misalnya air dan lumpur.', 'Partikel padat yang besar bisa ditahan saringan, sedangkan partikel yang sangat kecil bisa lolos.'],
