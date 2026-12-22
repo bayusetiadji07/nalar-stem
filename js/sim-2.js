@@ -158,10 +158,13 @@ function gambarPengering(ctx, W, H, v, h, p) {
   }
   const suhuKini = T_LUAR_KERING + (h.suhu - T_LUAR_KERING) * mulus(p);
   termometer2(ctx, W - 42, 30, 90, suhuKini, 25, 75, `${fx(suhuKini)} °C`, 60);
-  bilahHasil(ctx, p, W - 160, 150, 120, h.lembap, 100, h.lembap > 75 ? '#dc2626' : '#0ea5e9', `kelembapan ${nilaiUji(p, h.lembap)}%`);
+  // di HP bilah angka naik ke atas, ke samping termometer, supaya tidak menimpa rak ikan
+  const sempit = layarSempit(W), bx = sempit ? 86 : W - 160, by = sempit ? 28 : 150, bw = sempit ? W - 176 : 120, bj = sempit ? 32 : 36;
+  if (sempit) { ctx.fillStyle = 'rgba(255,255,255,.88)'; kotakBulat(ctx, bx - 8, by - 20, bw + 16, bj + 36, 8); ctx.fill(); }
+  bilahHasil(ctx, p, bx, by, bw, h.lembap, 100, h.lembap > 75 ? '#dc2626' : '#0ea5e9', `kelembapan ${nilaiUji(p, h.lembap)}%`);
   const kadarSekarang = lerp(75, h._kadar, mulus(p));
-  bilahNilai(ctx, W - 160, 186, 120, kadarSekarang, 75, kadarSekarang <= 40 ? '#16a34a' : '#f59e0b', `kadar air ${Math.round(kadarSekarang)}%`);
-  label(ctx, `hari ke-${Math.min(2, Math.floor(p * 2) + 1)} · ${ALAS_KERING[v.alas].nama} · ${PENUTUP_KERING[v.penutup].nama}`, 12, H - 30, { ukuran: 10, warna: '#334155', latar: 'rgba(255,255,255,.88)' });
+  bilahNilai(ctx, bx, by + bj, bw, kadarSekarang, 75, kadarSekarang <= 40 ? '#16a34a' : '#f59e0b', `kadar air ${Math.round(kadarSekarang)}%`);
+  label(ctx, `hari ke-${Math.min(2, Math.floor(p * 2) + 1)} · ${ALAS_KERING[v.alas].nama} · ${PENUTUP_KERING[v.penutup].nama}`, 12, sempit && p >= 1 ? H - 54 : H - 30, { ukuran: 10, warna: '#334155', latar: 'rgba(255,255,255,.88)' });
   if (p >= 1) {
     const ok = kriteriaPengering(v, h).every(k => k.lulus);
     hasilAkhir(ctx, W, H, h._gosong ? `Terlalu panas ${fx(h.suhu)} °C — ikan bisa matang` : `Setelah 2 hari kadar air ${h.kadarAir}% · ${fx(h.suhu)} °C · lembap ${h.lembap}%`, ok, h.kadarAir <= 45 && !h._gosong);
@@ -210,7 +213,7 @@ function kriteriaGaram(v, h) {
 function gambarGaram(ctx, W, H, v, h, p) {
   const cerah = v.cuaca === 'cerah';
   // petak dilihat dari samping
-  const x0 = W * 0.08, x1 = W * 0.72, dasar = H - 60, skalaD = 9; // px per cm
+  const sempit = layarSempit(W), x0 = W * 0.08, x1 = W * (sempit ? 0.64 : 0.72), dasar = H - 60, skalaD = 9; // px per cm
   if (latar(ctx, W, H, 'bg-tambak-garam', 0.88, dasar + 12)) { if (!cerah) { ctx.fillStyle = 'rgba(100,116,139,.3)'; ctx.fillRect(0, 0, W, H); } }
   else { langit(ctx, W, H * 0.6, cerah); ctx.fillStyle = cerah ? '#e0f2fe' : '#e2e8f0'; ctx.fillRect(0, H * 0.6, W, H * 0.4); }
   matahari(ctx, W * 0.85, 42, 22, p);
@@ -236,7 +239,8 @@ function gambarGaram(ctx, W, H, v, h, p) {
   label(ctx, `kedalaman ${fx(dSisa, 1)} cm`, x0 + 6, dasar - dAwal * skalaD - 28, { ukuran: 10, tebal: true, warna: '#0c4a6e', latar: 'rgba(255,255,255,.88)' });
   label(ctx, `${SUMBER_GARAM[v.sumber].nama} · ${ALAS_GARAM[v.alas].nama}`, 12, 16, { ukuran: 10, tebal: true, warna: '#334155', latar: 'rgba(255,255,255,.9)' });
   // panel kanan
-  const px = W * 0.78;
+  const px = W * (sempit ? 0.715 : 0.78);
+  if (sempit) { ctx.fillStyle = 'rgba(255,255,255,.88)'; kotakBulat(ctx, px - 7, H * 0.62 - 14, W - px + 4, 94, 8); ctx.fill(); }
   label(ctx, `hari ke-${fx(h.hari * mulus(p), 1)}`, px, H * 0.62, { ukuran: 12, tebal: true, warna: '#0f172a' });
   bilahNilai(ctx, px, H * 0.62 + 28, W * 0.18, h.garam * kristal, Math.max(3, h.garam), '#64748b', `garam ${fx(h.garam * kristal, 1)} kg`);
   bilahHasil(ctx, p, px, H * 0.62 + 64, W * 0.18, h.murni, 100, h.murni >= 94 ? '#16a34a' : '#f59e0b', `kemurnian ${nilaiUji(p, fx(h.murni))}%`);
@@ -292,6 +296,7 @@ function warnaKertas(sinyal, kuning) {
 function gambarBoraks(ctx, W, H, v, h, p) {
   if (!latar(ctx, W, H, 'bg-lab-sekolah', 0.64, H * 0.64)) { ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, W, H); ctx.fillStyle = '#e7e5e4'; ctx.fillRect(0, H * 0.62, W, H * 0.28); }
   label(ctx, `Ekstrak ${v.kunyit} g kunyit dalam ${v.pelarut === 'alkohol' ? 'alkohol 70%' : 'air'} · ${v.asam === 'cuka' ? 'sampel + 2 tetes cuka' : 'sampel tanpa diasamkan'} · dikeringkan ${v.kering} menit`, 12, 16, { ukuran: 10, tebal: true, warna: '#334155', latar: 'rgba(255,255,255,.95)' });
+  const sempit = layarSempit(W), pjKertas = sempit ? 92 : 110; // di HP kertas uji turun, memberi tempat skala warna
   const n = 4, lebarKol = (W - 40) / n, kuning = jepit(+v.kunyit * (v.pelarut === 'alkohol' ? 1 : 0.35) / 6, 0.15, 1);
   const t = mulus(p);
   h._hasil.forEach((s, i) => {
@@ -304,11 +309,11 @@ function gambarBoraks(ctx, W, H, v, h, p) {
     ctx.beginPath(); ctx.ellipse(cx, H * 0.62 - 4, lebarKol * 0.2, 7, 0, 0, 7); ctx.fill();
     }
     // kertas uji: dicelup lalu warnanya berubah seiring waktu kering
-    const turun = jepit(t / 0.3, 0, 1) - jepit((t - 0.35) / 0.25, 0, 1), y0 = 56 + turun * 40;
+    const turun = jepit(t / 0.3, 0, 1) - jepit((t - 0.35) / 0.25, 0, 1), y0 = sempit ? 80 + turun * 26 : 56 + turun * 40;
     const s0 = s.basa ? 9 * h._kontras * (v.asam === 'cuka' ? 0.1 : 1) : 0;
     const sNow = t < 0.6 ? s0 * jepit(t / 0.3, 0, 1) : s0 + (s.sinyal - s0) * jepit((t - 0.6) / 0.4, 0, 1);
     ctx.fillStyle = warnaKertas(sNow, kuning); ctx.strokeStyle = '#a8a29e'; ctx.lineWidth = 1;
-    ctx.fillRect(cx - 12, y0, 24, 110); ctx.strokeRect(cx - 12, y0, 24, 110);
+    ctx.fillRect(cx - 12, y0, 24, pjKertas); ctx.strokeRect(cx - 12, y0, 24, pjKertas);
     ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.fillRect(cx - 12, y0, 24, 18);
     label(ctx, s.nama, cx, H * 0.62 + 26, { rata: 'center', ukuran: 11, tebal: true, latar: 'rgba(255,255,255,.85)' });
     if (p >= 1) {
@@ -318,7 +323,7 @@ function gambarBoraks(ctx, W, H, v, h, p) {
     }
   });
   // skala warna
-  const sx = W - 150, sy = 34;
+  const sx = W - 150, sy = sempit ? 42 : 34;
   ctx.fillStyle = 'rgba(255,255,255,.9)'; kotakBulat(ctx, sx - 6, sy - 6, 144, 40, 6); ctx.fill();
   for (let k = 0; k <= 10; k++) { ctx.fillStyle = warnaKertas(k * 1.2, kuning); ctx.fillRect(sx + k * 12, sy, 12, 10); }
   label(ctx, 'kuning', sx, sy + 20, { ukuran: 9, warna: '#64748b' }); label(ctx, 'merah bata', sx + 132, sy + 20, { rata: 'right', ukuran: 9, warna: '#64748b' });
@@ -363,7 +368,7 @@ function gambarNyamuk(ctx, W, H, v, h, p) {
     ctx.fillStyle = '#a8a29e'; ctx.fillRect(0, H - 40, W, 40);
   }
   // botol: bagian bawah berisi larutan, corong terbalik di atas
-  const bx = W * 0.42, bw = 74, alas = H - 40, bt = 150;
+  const sempit = layarSempit(W), bx = W * (sempit ? 0.26 : 0.42), bw = 74, alas = H - 40, bt = 150;
   ctx.fillStyle = v.botol === 'hitam' ? '#1f2937' : 'rgba(255,255,255,.55)'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 2;
   kotakBulat(ctx, bx - bw / 2, alas - bt, bw, bt, 12); ctx.fill(); ctx.stroke();
   ctx.fillStyle = 'rgba(253,230,138,.85)'; ctx.fillRect(bx - bw / 2 + 4, alas - bt * 0.45, bw - 8, bt * 0.45 - 4);
@@ -390,12 +395,12 @@ function gambarNyamuk(ctx, W, H, v, h, p) {
     ctx.fillStyle = 'rgba(148,163,184,.7)'; ctx.beginPath(); ctx.ellipse(x - 1, y - 3, 4, 1.5, -0.6, 0, 7); ctx.fill();
   }
   // panel
-  const px = W * 0.66;
-  ctx.fillStyle = 'rgba(255,255,255,.88)'; kotakBulat(ctx, px - 10, 12, W * 0.3 + 20, 132, 10); ctx.fill();
+  const px = sempit ? W - 156 : W * 0.66, pw = sempit ? 146 : W * 0.3;
+  ctx.fillStyle = 'rgba(255,255,255,.88)'; kotakBulat(ctx, px - 10, 12, pw + (sempit ? 14 : 20), 132, 10); ctx.fill();
   label(ctx, `hari ke-${Math.round(+v.ganti * mulus(p))} dari ${v.ganti}`, px, 30, { ukuran: 12, tebal: true });
-  bilahHasil(ctx, p, px, 64, W * 0.3, Math.max(0, h.lama - +v.ganti * mulus(p)), Math.max(+v.ganti, h.lama), '#f59e0b', `sisa gula untuk ${nilaiUji(p, fx(Math.max(0, h.lama - +v.ganti * mulus(p))))} hari`);
-  bilahNilai(ctx, px, 100, W * 0.3, h.tangkap * mulus(p), 60, '#0f766e', `tertangkap ${Math.round(h.tangkap * mulus(p))} nyamuk/minggu`);
-  if (h._sarang && p > 0.7) label(ctx, '⚠ jentik menetas di perangkap', px, 132, { ukuran: 10, tebal: true, warna: '#fff', latar: '#b91c1c' });
+  bilahHasil(ctx, p, px, 64, pw, Math.max(0, h.lama - +v.ganti * mulus(p)), Math.max(+v.ganti, h.lama), '#f59e0b', `sisa gula untuk ${nilaiUji(p, fx(Math.max(0, h.lama - +v.ganti * mulus(p))))} hari`);
+  bilahNilai(ctx, px, 100, pw, h.tangkap * mulus(p), 60, '#0f766e', `tertangkap ${Math.round(h.tangkap * mulus(p))} nyamuk/minggu`);
+  if (h._sarang && p > 0.7) label(ctx, '⚠ jentik menetas di perangkap', sempit ? px - 4 : px, sempit ? 126 : 132, { ukuran: 10, tebal: true, warna: '#fff', latar: '#b91c1c' });
   if (h._mati && p > 0.1) label(ctx, 'air terlalu panas — ragi mati', bx, alas - bt * 0.25, { rata: 'center', ukuran: 10, tebal: true, warna: '#fff', latar: '#b91c1c' });
   if (p >= 1) hasilAkhir(ctx, W, H, `CO₂ ${fx(h.co2)} g/hari selama ${fx(h.lama)} hari · ${h.tangkap} nyamuk/minggu · ${rp(h.biaya)}/bulan`, kriteriaNyamuk(v, h).every(k => k.lulus), h.tangkap >= 20);
 }
@@ -471,8 +476,9 @@ function gambarKompos(ctx, W, H, v, h, p) {
     for (let k = 0; k < 3; k++) { const x = cx - 30 + k * 30, n = ((p * 3 + k * 0.3) % 1) * 30; ctx.beginPath(); ctx.moveTo(x, alas - tinggi - 14 - n); ctx.bezierCurveTo(x - 10, alas - tinggi - 24 - n, x + 10, alas - tinggi - 34 - n, x, alas - tinggi - 44 - n); ctx.stroke(); }
     label(ctx, h.bau.split(' (')[0], cx, alas - tinggi - 60, { rata: 'center', ukuran: 11, tebal: true, warna: '#fff', latar: '#a16207' });
   }
-  termometer2(ctx, W * 0.66, 36, 100, 30 + (h.suhu - 30) * mulus(p), 20, 70, `${Math.round(30 + (h.suhu - 30) * mulus(p))} °C`, 45);
-  const px = W * 0.74;
+  const sempit = layarSempit(W);
+  termometer2(ctx, W * (sempit ? 0.61 : 0.66), 36, 100, 30 + (h.suhu - 30) * mulus(p), 20, 70, `${Math.round(30 + (h.suhu - 30) * mulus(p))} °C`, 45);
+  const px = W * (sempit ? 0.695 : 0.74);
   label(ctx, `C/N ${nilaiUji(p, fx(h.cn))}`, px, 40, { ukuran: 12, tebal: true, warna: p <= 0 ? '#334155' : h.cn >= 25 && h.cn <= 35 ? '#15803d' : '#b45309' });
   label(ctx, `hari ke-${Math.round(h.hari * mulus(p))}`, px, 64, { ukuran: 12, tebal: true });
   bilahNilai(ctx, px, 96, W * 0.22, mulus(p), 1, '#57534e', `kematangan ${Math.round(mulus(p) * 100)}%`);
@@ -545,7 +551,7 @@ function gambarSejuk(ctx, W, H, v, h, p) {
   // pohon peneduh di sisi barat (kiri)
   if (v.peneduh === 'barat' && !benda(ctx, 'pohon-peneduh', x0 + 4, lantai + 2, 140, { ay: 1 })) { ctx.fillStyle = '#78350f'; ctx.fillRect(x0 - 52, lantai - 70, 8, 70); ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(x0 - 48, lantai - 90, 32, 0, 7); ctx.fill(); }
   const tSekarang = T_LUAR_SEJUK + (h.terasa - T_LUAR_SEJUK) * mulus(p);
-  termometer2(ctx, W * 0.8, 40, 100, tSekarang, 24, 42, `terasa ${fx(tSekarang)} °C`, 30);
+  termometer2(ctx, W * 0.8, layarSempit(W) ? 56 : 40, 100, tSekarang, 24, 42, `terasa ${fx(tSekarang)} °C`, 30);
   bilahHasil(ctx, p, W * 0.74, 190, W * 0.22, h.co2, 2000, h.co2 > 1000 ? '#dc2626' : '#16a34a', `CO₂ ${nilaiUji(p, h.co2)} ppm`);
   label(ctx, `udara ${nilaiUji(p, fx(h.suhu))} °C · plafon ${nilaiUji(p, fx(h.plafon))} °C · ganti udara ${nilaiUji(p, h.ach)}×/jam`, 12, 16, { ukuran: 10, tebal: true, warna: '#334155', latar: 'rgba(255,255,255,.9)' });
   if (p >= 1) hasilAkhir(ctx, W, H, `Suhu terasa ${fx(h.terasa)} °C · CO₂ ${h.co2} ppm · ${rp(h.biaya)}`, kriteriaSejuk(v, h).every(k => k.lulus), h.terasa <= 31);
@@ -763,9 +769,9 @@ function gambarTempe(ctx, W, H, v, h, p) {
   ctx.fillStyle = `rgba(239,68,68,${0.12 * panas * mulus(p)})`; ctx.beginPath(); ctx.ellipse((x0 + x1) / 2, (y0 + y1) / 2, (x1 - x0) * 0.3, tebalPx * 0.35, 0, 0, 7); ctx.fill();
   label(ctx, 'irisan tempe', (x0 + x1) / 2, y0 - 16, { rata: 'center', ukuran: 10, warna: '#78716c' });
   label(ctx, `tebal ${fx(+v.tebal, 1)} cm · ${BUNGKUS_TEMPE[v.bungkus].nama} · ragi ${fx(+v.ragi, 1)} g/kg`, 12, 16, { ukuran: 10, tebal: true, warna: '#334155', latar: 'rgba(255,255,255,.95)' });
-  termometer2(ctx, W * 0.72, 40, 100, +v.suhu + (h.tengah - +v.suhu) * mulus(p), 20, 50, `tengah ${fx(+v.suhu + (h.tengah - +v.suhu) * mulus(p))} °C`, 38);
+  termometer2(ctx, W * 0.72, layarSempit(W) ? 66 : 40, 100, +v.suhu + (h.tengah - +v.suhu) * mulus(p), 20, 50, `tengah ${fx(+v.suhu + (h.tengah - +v.suhu) * mulus(p))} °C`, 38);
   const px = W * 0.79;
-  label(ctx, `jam ke-${Math.round(+v.lama * mulus(p))}`, px, 46, { ukuran: 12, tebal: true });
+  label(ctx, `jam ke-${Math.round(+v.lama * mulus(p))}`, px, layarSempit(W) ? 38 : 46, { ukuran: 12, tebal: true });
   bilahHasil(ctx, p, px, 80, W * 0.18, h.tutup * mulus(p), 100, h.tutup >= 95 ? '#16a34a' : '#f59e0b', `kapang ${Math.round(h.tutup * mulus(p))}%`);
   if (p >= 1) hasilAkhir(ctx, W, H, `${h.kompak} · ${h.aroma} · tengah ${fx(h.tengah)} °C`, kriteriaTempe(v, h).every(k => k.lulus), h.tutup >= 95);
 }
@@ -847,7 +853,7 @@ function gambarIklim(ctx, W, H, v, h, p) {
   // jarak lampu → botol (skala), botol CO₂ di belakang botol udara bila "sejajar" (sama jarak, digeser vertikal-semu)
   const skala = (W * 0.44) / 60, xAwal = lx + 44 + +v.jarak * skala;
   const xUdara = xAwal, xCo2 = xAwal + 52 - (v.posisi === 'depan' ? 6 * skala + 52 : 0);
-  const botol = (x, co2, judul) => {
+  const botol = (x, co2, judul, turun) => {
     const lb = 32, tb = 100, y = meja;
     if (v.alas === 'hitam') { ctx.fillStyle = '#111827'; ctx.fillRect(x - lb / 2 - 4, y - tb - 4, lb + 8, tb + 4); }
     ctx.fillStyle = co2 ? 'rgba(148,163,184,.4)' : 'rgba(224,242,254,.5)'; ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
@@ -858,7 +864,7 @@ function gambarIklim(ctx, W, H, v, h, p) {
       if (h.cair > 0) { const tc = Math.min(tb * 0.6, h.cair / 1500 * tb); ctx.fillStyle = 'rgba(56,189,248,.6)'; ctx.fillRect(x - lb / 2 + 2, y - tc, lb - 4, tc - 1); }
       if (v.tutup === 'longgar') for (let k = 0; k < 3; k++) { const t = (p * 2 + k / 3) % 1; ctx.fillStyle = `rgba(71,85,105,${0.6 * (1 - t)})`; ctx.beginPath(); ctx.arc(x + 4 + k * 3, y - tb - 12 - t * 22, 2, 0, 7); ctx.fill(); }
     }
-    label(ctx, judul, x, y + 16, { rata: 'center', ukuran: 10, tebal: true, warna: '#0f172a', latar: 'rgba(255,255,255,.9)' });
+    label(ctx, judul, x, y + turun, { rata: 'center', ukuran: 10, tebal: true, warna: '#0f172a', latar: 'rgba(255,255,255,.9)' });
   };
   // sinar inframerah (garis bergelombang merah)
   const kuat = Math.min(1, (LAMPU_IKLIM[v.lampu].ir / Math.pow(+v.jarak / 20, 2)) / 60);
@@ -868,12 +874,15 @@ function gambarIklim(ctx, W, H, v, h, p) {
     for (let s = 0; s <= 30; s++) { const x = lx + 34 + s * (Math.min(xUdara, xCo2) - lx - 60) / 30, y = y0 + 22 * (s / 30) + Math.sin(s * 0.9 + t * 6) * 3; s ? ctx.lineTo(x, y) : ctx.moveTo(x, y); }
     ctx.stroke();
   }
-  botol(xUdara, false, 'udara');
-  botol(xCo2, true, 'kaya CO₂');
+  const berhimpit = Math.abs(xUdara - xCo2) < 64; // botol berdekatan: nama kedua turun satu baris
+  botol(xUdara, false, 'udara', 16);
+  botol(xCo2, true, 'kaya CO₂', berhimpit ? 38 : 16);
   const kp = mulus(p);
   const ta = T_RUANG_IKLIM + (h.tAir - T_RUANG_IKLIM) * kp, tc = T_RUANG_IKLIM + (h.tCo2 - T_RUANG_IKLIM) * kp;
-  termometer2(ctx, W * 0.8, 52, 104, ta, 25, 60, `udara ${fx(ta)}°`, 50);
-  termometer2(ctx, W * 0.93, 52, 104, tc, 25, 60, `CO₂ ${fx(tc)}°`, 50);
+  const sempit = layarSempit(W), xT = [W * (sempit ? 0.77 : 0.8), W * (sempit ? 0.92 : 0.93)];
+  termometer2(ctx, xT[0], 52, 104, ta, 25, 60, sempit ? `${fx(ta)}°` : `udara ${fx(ta)}°`, 50);
+  termometer2(ctx, xT[1], 52, 104, tc, 25, 60, sempit ? `${fx(tc)}°` : `CO₂ ${fx(tc)}°`, 50);
+  if (sempit) ['udara', 'CO₂'].forEach((t, i) => label(ctx, t, xT[i], 188, { rata: 'center', ukuran: 10, tebal: true, warna: '#0f172a', latar: 'rgba(255,255,255,.88)' }));
   label(ctx, `${LAMPU_IKLIM[v.lampu].nama} · jarak ${v.jarak} cm · ${v.waktu} menit · CO₂ ± ${nilaiUji(p, h.kadar)}%`, 12, 16, { ukuran: 10, tebal: true, warna: '#334155', latar: 'rgba(255,255,255,.9)' });
   if (p >= 1) hasilAkhir(ctx, W, H, `Selisih ${fx(h.selisih)} °C · suhu tertinggi ${fx(h.tMaks)} °C · ${rp(h.biaya)}`, kriteriaIklim(v, h).every(k => k.lulus), h.selisih >= 1);
 }

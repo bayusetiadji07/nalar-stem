@@ -42,6 +42,9 @@ dengan AI Tutor Sokratik **"Kak Nala"** (Google Gemini) yang menuntun lewat pert
 - **Hasil disembunyikan sebelum diuji (Des 2026)** — di semua misi, gambar lab dengan p = 0 (sebelum tombol Uji ditekan, atau setelah pilihan diubah)
   tidak menampilkan hasil: angkanya ditulis "?" lewat `nilaiUji(p, nilai)` (js/sim.js) dan bilahnya kosong lewat `bilahHasil(...)` (js/sim-2.js).
   Petunjuk berupa gambar (panjang panah, jumlah gelembung, warna batang jembatan, skala layar) juga memakai bentuk netral. Saat menambah misi, ikuti aturan yang sama.
+- **Tulisan lab muat di layar HP (Des 2026)** — semua tulisan di gambar lab lewat `label()` (js/sim.js): tulisan yang lebih lebar dari kanvas
+  (atau dari `opsi.maks`) dipecah menjadi beberapa baris, lalu digeser agar tidak terpotong tepi. Tata letak khusus HP memakai `layarSempit(W)`
+  (lebar kanvas < 420 px). Saat menambah misi, periksa gambarnya pada kanvas 295×300 (HP 360 px) dan 505×360 (laptop), sebelum dan sesudah uji.
 - **Lembar kerja** tiap langkah, dinilai AI dengan rubrik 1–4 pada 6 indikator Facione
   (Interpretasi, Analisis, Inferensi, Evaluasi, Eksplanasi, Regulasi Diri).
 - **Uji Nalar** — 38 soal literasi sains/berpikir kritis + pembahasan + diskusi dengan Kak Nala. Aturan menulis soal: kunci tetap opsi[0] (diacak saat tampil), keempat pilihan dibuat sepanjang setara (rasio terpanjang/terpendek ≤ 1,3) dan kunci tidak boleh selalu terpanjang/terpendek; pengecoh berupa miskonsepsi masuk akal dengan alasan, pola kalimat sama (mis. semua "Tepat: …/Kurang tepat: …"), kata hati-hati dan kata mutlak tersebar di kunci maupun pengecoh.
