@@ -221,3 +221,8 @@ Four-panel illustration (2x2) about friction and force in a coastal East Java vi
 Dibuat di percakapan ChatGPT yang sama dengan misi troli agar gayanya senada; 3:2, TANPA tulisan, dikecilkan ke 960×640.
 - `assets/img/misi-identifikasi.jpg` (sampul): tiga murid di jembatan kayu mangrove mengamati dari jarak aman tanpa menyentuh; satu memakai lup, satu memegang kartu bagan bercabang dua, satu mencatat. Di sekitarnya gelodok, kepiting bakau, kuntul, monyet ekor panjang, capung, laba-laba, dan akar tunjang bakau.
 - `assets/img/materi/materi-identifikasi.jpg` (indeks bagian 3, "Kelompok hewan di sekitar mangrove"): 4 panel: capung 6 kaki vs laba-laba 8 kaki · gelodok bersirip vs katak berkulit lembap · biawak bersisik vs kuntul berbulu · dua murid menyusun kartu hewan menjadi bagan bercabang dua.
+
+### Tambahan misi ke-27 (22 Des 2026) — `misi-aksiiklim.jpg` & `materi-aksiiklim.jpg`
+Dibuat di percakapan ChatGPT yang sama agar gayanya senada; 3:2, TANPA tulisan, dikecilkan ke 960×640.
+- `assets/img/misi-aksiiklim.jpg` (sampul): tiga murid memegang poster rencana bergambar (pohon, panel surya, sepeda, tetes air mengelilingi sekolah). Di sekitarnya atap berpanel surya, tandon air hujan, tempat sampah terpilah dan kotak kompos, sumur resapan, murid bersepeda dan menanam pohon, serta mangrove di pantai.
+- `assets/img/materi/materi-aksiiklim.jpg` (indeks bagian 0, "Dari kegiatan manusia ke perubahan iklim"): 4 panel: sumber emisi (motor pengantar, cerobong pembangkit, sampah) · mencegah (bersepeda, panel surya, kompos) · dampak (halaman sekolah tergenang rob, terik) · mengatasi (tandon air hujan, sumur resapan, menanam mangrove).

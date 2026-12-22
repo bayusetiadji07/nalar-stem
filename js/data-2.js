@@ -84,6 +84,48 @@ MISI.push(
     ]
   },
   {
+    id: 'aksiiklim',
+    judul: 'Sekolah Tangguh Iklim: Rencana Aksi 5 Tahun',
+    ikon: '🛡️',
+    kelas: 'Kelas 7 · Perubahan Iklim (Mitigasi, Adaptasi, Jejak Karbon)',
+    warna: '#0e7490',
+    ringkas: 'Rancang rencana aksi sekolah pesisir: kurangi emisi untuk mencegah perubahan iklim, sekaligus lindungi sekolah dari dampaknya.',
+    kisah: 'Sebuah SMP di pesisir Besuki kehilangan <b>± 22 hari belajar</b> setiap tahun: <b>rob</b> masuk halaman, <b>banjir</b> datang saat hujan lebat, kelas terlalu <b>panas</b>, dan <b>air bersih habis</b> di puncak kemarau. Setelah dihitung, sekolah itu ternyata ikut menyumbang <b>± 24,4 ton CO₂e</b> per tahun dari motor pengantar 180 murid, listrik, dan sampah. Komite sekolah menyediakan <b>dana Rp 45 juta</b> dan meminta kelasmu merancang <b>rencana aksi iklim</b>: upaya apa yang <b>mencegah</b> perubahan iklim makin parah, dan upaya apa yang <b>mengatasi</b> dampak yang sudah terasa? Hasilnya dinilai pada tahun ke-5.',
+    kriteria: [
+      'Emisi bersih sekolah turun minimal 30% (dari 24,4 ton CO₂e per tahun)',
+      'Hari belajar yang terganggu paling banyak 10 hari per tahun (dari 22 hari)'
+    ],
+    kendala: ['Dana awal paling banyak Rp 45 juta', 'Biaya perawatan paling banyak Rp 6 juta per tahun, agar program tetap berjalan setelah dibangun'],
+    konsep: `
+      <p><b>Perubahan iklim</b> terjadi karena gas rumah kaca di atmosfer bertambah, terutama dari pembakaran bahan bakar fosil, sampah yang membusuk, dan penebangan hutan. Upaya menghadapinya ada dua, dan keduanya diperlukan.</p>
+      <p><b>Mitigasi</b> berarti <b>mencegah</b>: mengurangi penyebabnya. Contohnya hemat listrik, bersepeda, mengompos, memakai energi surya, dan menanam pohon. <b>Adaptasi</b> berarti <b>mengatasi</b>: menyesuaikan diri dengan dampak yang sudah terjadi. Contohnya tandon air hujan, sumur resapan, peneduh, dan sabuk mangrove.</p>
+      <p>Besar emisi sebuah kegiatan (<b>jejak karbon</b>) dihitung dari banyaknya kegiatan dikali <b>faktor emisi</b>.</p>
+      <p class="rumus">emisi = banyaknya kegiatan × faktor emisi</p>
+      <p>Menanam pohon itu baik, tetapi <b>tidak cukup sendirian</b>: satu pohon muda yang dirawat hanya menyerap ± 10 kg CO₂ per tahun. Karena itu kurangi dulu <b>sumber emisi terbesar</b>, lalu serap sisanya.</p>
+      <p>Rencana di atas kertas juga belum tentu berjalan. Upaya yang bergantung pada kebiasaan, seperti mematikan lampu dan memilah sampah, perlu <b>penanggung jawab</b> dan <b>catatan</b> yang diperiksa rutin.</p>
+      <p class="peringatan">⚠️ Jangan membakar sampah, jangan menyentuh panel atau kabel listrik saat mengaudit, dan tanamlah mangrove hanya bersama guru saat air surut.</p>`,
+    kataKunci: ['perubahan iklim', 'iklim', 'mitigasi', 'adaptasi', 'mencegah', 'mengatasi', 'emisi', 'jejak karbon', 'faktor emisi', 'gas rumah kaca', 'co2', 'karbon dioksida', 'metana', 'rob', 'banjir', 'kemarau', 'panas', 'mangrove', 'pohon', 'panel surya', 'energi terbarukan', 'kompos', 'sumur resapan', 'tandon', 'perawatan', 'pantau'],
+    variabel: [
+      { id: 'listrik', label: 'Lampu dan kebiasaan listrik', tipe: 'select', awal: 'lama', opsi: [['lama', 'Lampu lama, sering lupa dimatikan'], ['hemat', 'Lampu LED + jadwal mematikan']] },
+      { id: 'panel', label: 'Panel surya di atap', tipe: 'range', min: 0, max: 4, step: 1, satuan: 'kWp', awal: 0 },
+      { id: 'alih', label: 'Target murid beralih dari motor', tipe: 'range', min: 0, max: 60, step: 10, satuan: '%', awal: 0 },
+      { id: 'sampah', label: 'Pengolahan sampah', tipe: 'select', awal: 'campur', opsi: [['campur', 'Dicampur, dibuang ke TPA'], ['pilah', 'Dipilah ke bank sampah'], ['kompos', 'Dipilah + sampah organik dikompos']] },
+      { id: 'pohon', label: 'Pohon peneduh ditanam', tipe: 'range', min: 0, max: 100, step: 10, satuan: 'batang', awal: 50 },
+      { id: 'lindung', label: 'Perlindungan dari rob & banjir', tipe: 'select', awal: 'tanpa', opsi: [['tanpa', 'Belum ada'], ['resapan', 'Sumur resapan + saluran'], ['mangrove', 'Sabuk mangrove di pantai'], ['gabung', 'Mangrove + sumur resapan'], ['tanggul', 'Tanggul beton + pompa']] },
+      { id: 'tandon', label: 'Tandon air hujan', tipe: 'range', min: 0, max: 8, step: 1, satuan: 'm³', awal: 0 },
+      { id: 'kelola', label: 'Cara menjalankan program', tipe: 'select', awal: 'poster', opsi: [['poster', 'Poster ajakan sekali pasang'], ['tim', 'Tim iklim + piket + catatan bulanan']] }
+    ],
+    keluaran: [
+      { id: 'emisi', label: 'Emisi bersih per tahun', satuan: 'ton CO₂e' },
+      { id: 'turun', label: 'Penurunan emisi', satuan: '%' },
+      { id: 'serap', label: 'CO₂ diserap pohon', satuan: 'ton/tahun' },
+      { id: 'genang', label: 'Terganggu rob & banjir', satuan: 'hari' },
+      { id: 'ganggu', label: 'Total hari terganggu', satuan: 'hari' },
+      { id: 'rawat', label: 'Perawatan per tahun', satuan: 'Rp' },
+      { id: 'biaya', label: 'Dana awal', satuan: 'Rp' }
+    ]
+  },
+  {
     id: 'pengering',
     judul: 'Pengering Ikan Asin Tenaga Surya',
     ikon: '🐟',
@@ -578,6 +620,59 @@ Object.assign(NYATA, {
       { gejala: 'Penguji ragu memilih a atau b', kunci: 'ragu|bingung|tidak yakin|membingungkan|sulit memilih', petunjuk: ['Apakah pernyataannya memakai kata seperti "besar" atau "banyak"? Bagaimana mengubahnya menjadi sesuatu yang dapat dihitung?', 'Apakah kedua pernyataan dalam satu pasang benar-benar berlawanan dan membahas ciri yang sama?'] },
       { gejala: 'Mengenali satu foto terlalu lama', kunci: 'lama|lambat|terlalu banyak|panjang', petunjuk: ['Hitung berapa pertanyaan yang dilalui sampai ke jenis terakhir. Apakah pertanyaan pertama hanya memisahkan satu jenis?', 'Ciri apa yang membagi 10 jenis menjadi dua kelompok yang hampir sama banyak?'] },
       { gejala: 'Hewan kecil sering salah dikenali', kunci: 'kecil|kaki|laba|capung|siput|salah hitung', petunjuk: ['Bagian tubuh mana yang harus dihitung penguji? Apakah bagian itu terlihat jelas di foto?', 'Apa yang berubah di simulasi ketika kamu memakai lup atau menambahkan sketsa?'] }
+    ]
+  },
+
+  aksiiklim: {
+    waktu: '2 × 40 menit untuk audit dan rencana + 2 minggu aksi (pantau ± 5 menit per hari)',
+    alat: [
+      'Lembar audit: listrik, perjalanan ke sekolah, sampah, dan hari yang terganggu cuaca',
+      'Kamera HP untuk memotret angka meter listrik sekolah, kalkulator',
+      'Timbangan gantung atau timbangan duduk, karung atau ember, sarung tangan',
+      'Tiga wadah sampah berlabel dan satu ember berlubang untuk kompos (bila sesuai rancangan)',
+      'Bor biopori atau linggis kecil, pipa PVC berlubang ± 1 m, dan gelas ukur (bila memilih resapan)',
+      'Bibit pohon peneduh setempat, misalnya ketapang atau trembesi, serta ajir dan pupuk kompos',
+      'Karton besar untuk papan data yang dapat dilihat semua warga sekolah'
+    ],
+    keselamatan: [
+      'Meter listrik hanya DIFOTO dari luar kotaknya. Jangan membuka panel atau menyentuh kabel; minta guru mendampingi.',
+      'Hitung motor pengantar dari dalam pagar sekolah, bukan dari tepi jalan.',
+      'Pakai sarung tangan saat memilah dan menimbang sampah, lalu cuci tangan dengan sabun. Jangan membakar sampah.',
+      'Menggali lubang atau menanam mangrove hanya bersama guru; pakai alas kaki, topi, dan bawa air minum.'
+    ],
+    langkah: [
+      'AUDIT: foto meter listrik pada jam yang sama selama 3 hari, hitung motor pengantar pada pagi hari, dan timbang sampah sekolah dalam sehari.',
+      'Hitung emisinya: kWh × 0,85; jarak motor (km) × 0,05; sampah ke TPA (kg) × 0,6. Tentukan sumber yang PALING BESAR.',
+      'Tanyakan kepada guru dan penjaga sekolah: berapa hari belajar terganggu rob, banjir, panas, atau kurang air tahun lalu?',
+      'Pilih SATU upaya mitigasi dan SATU upaya adaptasi dari rancanganmu yang dapat dimulai dalam 2 minggu tanpa biaya besar.',
+      'Tulis rencananya: siapa yang bertugas, kapan, angka apa yang dicatat, dan target yang ingin dicapai.',
+      'Jalankan selama 2 minggu. Catat datanya setiap hari di papan data.',
+      'Bandingkan data sebelum dan sesudah. Perbaiki SATU bagian rencana, lalu sampaikan hasilnya kepada kepala sekolah.'
+    ],
+    takaran: v => {
+      const h = hitungAksi(v), b = h._b, kecil = s => s[0].toLowerCase() + s.slice(1);
+      return [
+        `Mencegah (mitigasi): ${kecil(LISTRIK_AKSI[v.listrik].nama)}; panel surya ${v.panel} kWp; target ${v.alih}% murid beralih dari motor (diperkirakan terwujud ± ${Math.round(b.beralih)}%); sampah ${kecil(SAMPAH_AKSI[v.sampah].nama)}.`,
+        `Mengatasi (adaptasi): ${kecil(LINDUNG_AKSI[v.lindung].nama)}; tandon air hujan ${v.tandon} m³; ${v.pohon} pohon peneduh (diperkirakan hidup ± ${Math.round(b.hidup)} batang).`,
+        `Cara menjalankan: ${kecil(KELOLA_AKSI[v.kelola].nama)}.`,
+        `Angka harian yang dipantau: listrik dari ± 47 menjadi ± ${Math.round(47 * b.listrik / EMISI_SEKOLAH.listrik)} kWh, motor pengantar dari ± 180 menjadi ± ${Math.round(180 * (1 - b.beralih / 100))} murid, dan sampah ke TPA dari ± 20 menjadi ± ${Math.round(20 * b.sampah / EMISI_SEKOLAH.sampah)} kg.`,
+        `Prediksi simulasi pada tahun ke-5: emisi ${fx(h.emisi)} ton CO₂e (turun ${h.turun}%), ${fx(h.ganggu)} hari belajar terganggu, dana awal ${rp(h.biaya)}, perawatan ${rp(h.rawat)} per tahun.`,
+        'Angka di atas untuk sekolah dalam kisah. Ganti dengan hasil auditmu sendiri: yang dibandingkan adalah PERSENTASE perubahannya, bukan angkanya.'
+      ];
+    },
+    ukur: [
+      { id: 'kwhAwal', label: 'Listrik per hari sebelum aksi', satuan: 'kWh' },
+      { id: 'kwhAkhir', label: 'Listrik per hari sesudah aksi', satuan: 'kWh' },
+      { id: 'motorAwal', label: 'Murid diantar motor sebelum aksi', satuan: 'murid' },
+      { id: 'motorAkhir', label: 'Murid diantar motor sesudah aksi', satuan: 'murid' },
+      { id: 'sampahTpa', label: 'Sampah yang masih dibuang ke TPA sesudah aksi', satuan: 'kg/hari' },
+      { id: 'resap', label: 'Waktu 5 L air meresap di lubang resapan (bila dibuat)', satuan: 'menit' }
+    ],
+    masalah: [
+      { gejala: 'Pemakaian listrik tidak turun', kunci: 'listrik|tidak turun|kwh|lampu|meter', petunjuk: ['Alat apa yang paling lama menyala di sekolahmu? Apakah aksimu menyasar alat itu?', 'Siapa yang bertugas mematikan, dan kapan dicatat? Bandingkan hasil "poster" dan "tim iklim" di simulasi.'] },
+      { gejala: 'Hanya sedikit murid yang beralih dari motor', kunci: 'motor|sepeda|jalan kaki|beralih|sedikit|tidak mau', petunjuk: ['Berapa jarak rumah mereka? Cara apa yang cocok untuk yang dekat, dan cara apa untuk yang jauh?', 'Apa yang membuat mereka enggan: jarak, keamanan jalan, atau tempat parkir sepeda? Bagaimana cara mengetahuinya dengan data?'] },
+      { gejala: 'Kompos bau atau sampah kembali tercampur', kunci: 'bau|kompos|tercampur|sampah|lalat', petunjuk: ['Apakah komposnya mendapat cukup udara dan bahan cokelat, misalnya daun kering?', 'Apakah label wadahnya mudah dipahami murid kelas lain? Coba amati di titik mana mereka salah memasukkan.'] },
+      { gejala: 'Air di lubang resapan lama surut', kunci: 'resapan|biopori|genangan|surut|lama|tergenang', petunjuk: ['Jenis tanahnya apa: berpasir atau liat? Seberapa dekat air tanah dari permukaan?', 'Genangan itu berasal dari hujan atau dari rob? Apakah sumur resapan dapat mengatasi keduanya?'] }
     ]
   },
   pengering: {
@@ -1162,6 +1257,28 @@ UJI_NALAR.push(
       'Makin dingin suhu ruang, makin baik tempe yang dihasilkan, karena kapang tumbuh paling cepat di tempat dingin.'
     ],
     bahas: 'Pertumbuhan kapang memiliki suhu optimum. Data menunjukkan pola naik lalu gagal, bukan "makin panas makin baik".'
+  },
+  {
+    ind: 'evaluasi',
+    soal: 'Sebuah sekolah menghasilkan ± 24 ton CO₂e per tahun. Setelah menanam 100 pohon muda, sekolah itu memasang spanduk "Sekolah Kami Sudah Bebas Emisi". Satu pohon muda menyerap ± 10 kg CO₂ per tahun. Penilaian yang paling tepat adalah …',
+    opsi: [
+      'Berlebihan: 100 pohon hanya menyerap ± 1 ton per tahun, sehingga sebagian besar emisinya masih tetap ada.',
+      'Tepat: menanam pohon menghentikan perubahan iklim, sehingga emisi dari listrik dan motor boleh diabaikan.',
+      'Tepat: 100 pohon menyerap ± 100 ton per tahun, jauh lebih banyak daripada emisi yang dihasilkan sekolah.',
+      'Berlebihan: pohon tidak dapat menyerap karbon dioksida sama sekali, sehingga penanamannya percuma saja.'
+    ],
+    bahas: '100 × 10 kg = 1.000 kg = 1 ton, hanya sekitar 4% dari 24 ton. Pohon tetap berguna, tetapi sumber emisinya harus dikurangi lebih dahulu.'
+  },
+  {
+    ind: 'interpretasi',
+    soal: 'Data dua upaya di sekolah: panel surya 1 kWp seharga Rp 12 juta menurunkan emisi 0,8 ton per tahun; lampu LED dan jadwal mematikan seharga Rp 5 juta menurunkan 2,8 ton per tahun. Makna data yang paling tepat adalah …',
+    opsi: [
+      'Untuk sekolah itu, menghemat listrik lebih dahulu memberi penurunan emisi lebih besar dengan dana lebih kecil.',
+      'Panel surya tidak berguna di mana pun, sehingga energi surya sebaiknya tidak pernah dipakai oleh siapa pun.',
+      'Upaya yang harganya paling mahal selalu menghasilkan penurunan emisi yang paling besar di setiap sekolah.',
+      'Kedua upaya itu sama baiknya, karena keduanya sama-sama berhubungan dengan pemakaian listrik di sekolah.'
+    ],
+    bahas: 'Penghematan: Rp 5 juta untuk 2,8 ton. Panel: Rp 12 juta untuk 0,8 ton. Urutan ini dapat berbeda di tempat lain, jadi hitung dengan data setempat.'
   },
   {
     ind: 'evaluasi',

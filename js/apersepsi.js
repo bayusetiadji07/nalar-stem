@@ -17,6 +17,13 @@ const APERSEPSI = {
     manfaat: ['Membantu pengunjung mengenal kekayaan hayati mangrove Besuki tanpa harus selalu didampingi pemandu.', 'Mengenali hewan berbahaya, hama tanaman, dan tanaman obat dengan lebih teliti.'],
     profesi: ['Ahli taksonomi', 'Pemandu ekowisata', 'Petugas karantina hewan dan tumbuhan']
   },
+  aksiiklim: {
+    pemantik: 'Halaman sebuah sekolah pesisir tergenang rob, lalu beberapa bulan kemudian air kerannya kering karena kemarau panjang. Pada pagi yang sama, ratusan motor berderet mengantar murid ke gerbangnya. Mungkinkah sekolah itu menjadi korban sekaligus penyumbang perubahan iklim?',
+    ingat: ['Gas rumah kaca seperti CO₂ menahan panas di atmosfer.', 'Tumbuhan menyerap CO₂ untuk fotosintesis.'],
+    tebak: { q: 'Dari mana emisi terbesar sekolah dalam kisah ini berasal?', opsi: ['Motor yang mengantar murid', 'Listrik untuk lampu dan kipas', 'Sampah kantin dan kelas'] },
+    manfaat: ['Menyusun usulan nyata untuk kepala sekolah atau desa, lengkap dengan biaya dan targetnya.', 'Memilih kebiasaan yang paling besar dampaknya, bukan sekadar yang paling terlihat.'],
+    profesi: ['Perencana wilayah dan kota', 'Analis energi dan emisi', 'Petugas penanggulangan bencana (BPBD)']
+  },
   penjernih: {
     pemantik: 'Saat kemarau, banyak sumur di desa mengering. Pernahkah kamu melihat air sungai yang keruh kecokelatan? Bisakah air seperti itu dibuat jernih hanya dengan bahan di sekitar rumah?',
     ingat: ['Campuran adalah gabungan dua zat atau lebih yang sifat aslinya masih ada, misalnya air dan lumpur.', 'Partikel padat yang besar bisa ditahan saringan, sedangkan partikel yang sangat kecil bisa lolos.'],

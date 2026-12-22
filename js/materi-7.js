@@ -73,6 +73,20 @@ const SVG_GAYA_TROLI = `<svg viewBox="0 0 600 250" class="svg-materi" role="img"
   <text x="300" y="22" text-anchor="middle" font-size="13" fill="#334155">Resultan mendatar = 120 N − 45 N = 75 N ke kanan</text>
 </svg>`;
 
+const SVG_AKSI_IKLIM = `<svg viewBox="4 10 572 284" class="svg-materi" role="img" aria-label="Diagram: mitigasi mengurangi penyebab perubahan iklim, adaptasi mengurangi akibat dari dampaknya">
+  <style>.ai-t{font:700 17px var(--font,system-ui);fill:#0f172a}.ai-h{font:800 18px var(--font,system-ui)}.ai-s{font:600 16px var(--font,system-ui);fill:#334155}</style>
+  <defs><marker id="aiP" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#64748b"/></marker>
+  <marker id="aiH" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#16a34a"/></marker>
+  <marker id="aiB" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0 L10 5 L0 10 z" fill="#2563eb"/></marker></defs>
+  ${[[10, 'Kegiatan', 'manusia', '#ffedd5', '#ea580c'], [213, 'Gas rumah kaca', 'bertambah', '#f1f5f9', '#64748b'], [416, 'Dampak:', 'rob, kemarau', '#fee2e2', '#dc2626']].map(([x, a, b, l, g]) => `<rect x="${x}" y="18" width="154" height="66" rx="12" fill="${l}" stroke="${g}" stroke-width="2"/><text class="ai-t" x="${x + 77}" y="46" text-anchor="middle">${a}</text><text class="ai-t" x="${x + 77}" y="69" text-anchor="middle">${b}</text>`).join('')}
+  <path d="M166 51 H208" stroke="#64748b" stroke-width="3.5" marker-end="url(#aiP)"/><path d="M369 51 H411" stroke="#64748b" stroke-width="3.5" marker-end="url(#aiP)"/>
+  <path d="M110 150 V92" stroke="#16a34a" stroke-width="5" marker-end="url(#aiH)"/><path d="M470 150 V92" stroke="#2563eb" stroke-width="5" marker-end="url(#aiB)"/>
+  <text class="ai-s" x="122" y="124">kurangi penyebab</text><text class="ai-s" x="458" y="124" text-anchor="end">kurangi akibat</text>
+  <rect x="10" y="152" width="272" height="134" rx="14" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text class="ai-h" x="146" y="181" text-anchor="middle" fill="#166534">MITIGASI: mencegah</text>
+  <rect x="298" y="152" width="272" height="134" rx="14" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/><text class="ai-h" x="434" y="181" text-anchor="middle" fill="#1e40af">ADAPTASI: mengatasi</text>
+  ${['hemat listrik, energi surya', 'bersepeda, naik bersama', 'mengompos, menanam'].map((s, i) => `<text class="ai-s" x="146" y="${210 + i * 25}" text-anchor="middle">${s}</text>`).join('')}
+  ${['tandon air, sumur resapan', 'peneduh, sabuk mangrove', 'peringatan dini cuaca'].map((s, i) => `<text class="ai-s" x="434" y="${210 + i * 25}" text-anchor="middle">${s}</text>`).join('')}
+</svg>`;
 const SVG_KUNCI_DIKOTOMI = `<svg viewBox="18 12 580 294" class="svg-materi" role="img" aria-label="Bagan kunci dikotomi untuk capung, laba-laba, kepiting, dan siput">
   <style>.kd-t{font:700 17px var(--font,system-ui);fill:#fff}.kd-h{font:700 18px var(--font,system-ui);fill:#14532d}.kd-s{font:600 16px var(--font,system-ui);fill:#475569}</style>
   <g fill="none" stroke-width="3">
@@ -151,6 +165,35 @@ pasangMateri({
     ringkas: [['Konsep', 'Inti'], ['Klasifikasi', 'mengelompokkan berdasarkan persamaan dan perbedaan ciri'], ['Identifikasi', 'menentukan nama atau kelompok dengan mencocokkan ciri'], ['Ciri terbaik', 'struktur tubuh: tetap, dapat diamati, dan membedakan'], ['Serangga dan laba-laba', 'kaki 3 pasang dan kaki 4 pasang'], ['Nama ilmiah', 'Genus + penunjuk spesies, dicetak miring'], ['Kunci dikotomi', 'pasangan pernyataan berlawanan; n jenis butuh n − 1 pasang']],
     aman: 'amati makhluk hidup tanpa menangkap atau menyentuhnya, dan jangan memasukkan tangan ke lubang lumpur atau semak.',
     uji: [['Mengapa ikan gelodok digolongkan sebagai ikan walaupun sering berada di atas lumpur?', 'Lihat struktur tubuhnya, bukan tempatnya.'], ['Sebuah kunci dikotomi untuk 6 jenis tumbuhan hanya berisi 3 pasang pernyataan. Apa yang akan terjadi?', 'Hitung n − 1, lalu bandingkan.'], ['Ubahlah pernyataan "sayapnya besar" menjadi pernyataan yang lebih baik, dan jelaskan alasannya.', 'Apa yang dapat dihitung atau diukur dari sebuah sayap?']]
+  }),
+  aksiiklim: bukuMateri('aksiiklim', {
+    pembuka: 'Di Misi Botol Rumah Kaca, kita melihat bukti bahwa CO₂ menahan panas. Pertanyaan berikutnya lebih sulit: <b>apa yang harus kita lakukan?</b> Jawabannya bukan satu upaya, melainkan sebuah <b>rencana</b> yang mencegah penyebabnya sekaligus mengatasi dampaknya.',
+    bagian: [
+      ['Dari kegiatan manusia ke perubahan iklim', `<p><b>Iklim</b> adalah rata-rata cuaca dalam waktu panjang (± 30 tahun) di wilayah luas. <b>Perubahan iklim</b> berarti rata-rata itu bergeser, bukan sekadar satu hari yang sangat panas.</p>
+        <p>Penyebab utamanya saat ini adalah bertambahnya <b>gas rumah kaca</b> dari kegiatan manusia.</p>
+        ${mTabel(['Gas', 'Sumber utama', 'Contoh di sekitar sekolah'], [['Karbon dioksida (CO₂)', 'pembakaran bahan bakar fosil dan penebangan hutan', 'bensin motor, listrik dari PLTU batu bara'], ['Metana (CH₄)', 'pembusukan tanpa oksigen, sawah tergenang, ternak', 'sampah makanan yang menumpuk di TPA'], ['Dinitrogen oksida (N₂O)', 'pupuk nitrogen berlebihan', 'lahan pertanian dan kebun']])}
+        ${mKotak('miskon', 'lubang ozon dan pemanasan global adalah dua masalah yang berbeda. Ozon di stratosfer menyaring sinar ultraviolet, sedangkan pemanasan global terjadi karena gas rumah kaca menahan panas.')}`],
+      ['Jejak karbon: menghitung emisi', `<p><b>Jejak karbon</b> adalah jumlah gas rumah kaca yang dihasilkan suatu kegiatan. Satuannya kg atau ton <b>CO₂e</b> (setara CO₂), supaya gas yang berbeda dapat dijumlahkan. Metana, misalnya, dihitung ± 28 kali lebih kuat menahan panas daripada CO₂ dalam 100 tahun.</p>
+        ${mRumus('emisi = banyaknya kegiatan × faktor emisi', 'faktor emisi = kg CO₂e untuk setiap satuan kegiatan')}
+        ${mTabel(['Kegiatan', 'Faktor emisi (dibulatkan)'], [['Listrik PLN di Jawa', '± 0,85 kg CO₂ per kWh'], ['Sepeda motor bensin', '± 0,05 kg CO₂ per km'], ['Sampah makanan di TPA', '± 0,6 kg CO₂e per kg'], ['Pohon muda yang dirawat', 'menyerap ± 10 kg CO₂ per tahun']])}
+        <p><b>Contoh:</b> seorang murid diantar motor 6 km per hari (pulang pergi, pagi dan siang) selama 230 hari sekolah. Emisinya 6 × 230 × 0,05 = <b>69 kg CO₂ per tahun</b>, setara dengan yang diserap sekitar 7 pohon muda.</p>
+        ${mKotak('tahukah', 'faktor emisi berubah menurut tempat dan waktu. Makin banyak listrik yang berasal dari matahari, air, dan angin, makin kecil faktor emisi listriknya.')}`],
+      ['Mitigasi: mencegah dari penyebabnya', `${mGbr(SVG_AKSI_IKLIM, 'Gambar 1. Mitigasi memotong penyebab, adaptasi mengurangi akibat.')}
+        <p><b>Mitigasi</b> adalah upaya mengurangi gas rumah kaca. Kerjakan dengan urutan berikut, sebab emisi yang tidak pernah dihasilkan tidak perlu diserap.</p>
+        <ol><li><b>Kurangi:</b> matikan lampu dan kipas di kelas kosong, habiskan makanan, berjalan kaki untuk jarak dekat.</li><li><b>Ganti:</b> lampu LED, sepeda atau angkutan bersama, panel surya, kompos sebagai pengganti pembuangan ke TPA.</li><li><b>Serap:</b> tanam dan <b>rawat</b> pohon serta mangrove.</li></ol>
+        ${mKotak('miskon', 'menanam pohon saja tidak cukup. Seratus pohon muda menyerap ± 1 ton CO₂ per tahun, sedangkan sekolah dalam misi ini menghasilkan ± 24 ton.')}`],
+      ['Adaptasi: mengatasi dampak yang sudah terjadi', `<p>Gas rumah kaca bertahan lama di atmosfer. Walaupun emisi dikurangi hari ini, sebagian dampaknya tetap terasa selama puluhan tahun. Karena itu kita juga perlu <b>adaptasi</b>.</p>
+        ${mTabel(['Dampak', 'Upaya adaptasi', 'Batas kemampuannya'], [['Rob (air laut pasang)', 'sabuk mangrove, tanggul dan pompa', 'mangrove meredam gelombang dan menahan abrasi, tetapi tidak menghentikan seluruh air pasang'], ['Banjir karena hujan', 'sumur resapan, biopori, saluran bersih', 'kurang berguna bila air tanahnya dangkal atau yang datang adalah rob'], ['Panas ekstrem', 'pohon peneduh, ventilasi, jam olahraga pagi', 'pohon butuh beberapa tahun untuk rindang'], ['Kekurangan air', 'tandon air hujan, hemat air', 'tandon hanya sebesar isinya dan harus tertutup agar tidak menjadi sarang nyamuk']])}
+        <p>Beberapa upaya bekerja <b>dua kali</b>: mangrove dan pohon peneduh menyerap CO₂ (mitigasi) sekaligus melindungi dari gelombang dan panas (adaptasi).</p>`],
+      ['Merancang rencana aksi yang berjalan', `<ol><li><b>Audit:</b> ukur dulu keadaan awalnya. Tanpa data awal, keberhasilan tidak dapat dibuktikan.</li><li><b>Pilih prioritas:</b> dahulukan sumber emisi terbesar dan dampak yang paling sering mengganggu.</li><li><b>Hitung biaya:</b> bandingkan rupiah untuk setiap ton emisi yang berkurang atau setiap hari belajar yang terselamatkan.</li><li><b>Tentukan target dan penanggung jawab:</b> apa, siapa, kapan, berapa.</li><li><b>Pantau dan perbaiki:</b> catat datanya rutin, lalu ubah bagian yang tidak berjalan.</li></ol>
+        ${mRumus('biaya per ton = biaya ÷ penurunan emisi per tahun', 'makin kecil nilainya, makin hemat upaya itu')}
+        ${mKotak('misi', 'periksa kedua sisi rencanamu. Rencana yang hanya berisi mitigasi membuat sekolah tetap kebanjiran, sedangkan rencana yang hanya berisi adaptasi membuat penyebabnya terus bertambah.')}
+        ${mKotak('tahukah', 'negara juga membuat rencana seperti ini. Dalam dokumen <i>Enhanced NDC</i> (2022), Indonesia menargetkan emisi tahun 2030 turun 31,89% dengan usaha sendiri dan sampai 43,20% dengan dukungan internasional, dibandingkan bila tidak ada aksi.')}
+        ${mKotak('coba', 'catat angka meter listrik di rumahmu selama 7 hari. Ubah satu kebiasaan, catat 7 hari lagi, lalu hitung berapa kg CO₂ yang berhasil dicegah.')}`]
+    ],
+    ringkas: [['Konsep', 'Inti'], ['Mitigasi', 'mencegah: mengurangi atau menyerap gas rumah kaca'], ['Adaptasi', 'mengatasi: menyesuaikan diri dengan dampak yang terjadi'], ['Jejak karbon', 'banyaknya kegiatan × faktor emisi, dalam CO₂e'], ['Urutan mitigasi', 'kurangi → ganti → serap'], ['Upaya ganda', 'mangrove dan pohon: menyerap CO₂ sekaligus melindungi'], ['Rencana yang baik', 'berdasarkan data, ada target, penanggung jawab, dan pemantauan']],
+    aman: 'meter listrik hanya difoto, jangan membuka panel atau menyentuh kabel; jangan membakar sampah; menanam mangrove hanya bersama guru saat air surut.',
+    uji: [['Golongkan sebagai mitigasi atau adaptasi: memasang tandon air hujan, bersepeda ke sekolah, menanam mangrove.', 'Tanyakan: mengurangi penyebab, mengurangi akibat, atau keduanya?'], ['Sebuah kelas memakai listrik 8 kWh per hari. Berapa emisinya dalam 20 hari sekolah?', 'Kalikan kWh, hari, lalu 0,85 kg per kWh.'], ['Sekolahmu punya dana Rp 10 juta. Mengapa sebaiknya mengaudit dahulu sebelum membeli apa pun?', 'Bagaimana kamu tahu sumber emisi dan gangguan terbesarnya?']]
   }),
   penjernih: bukuMateri('penjernih', {
     pembuka: 'Air sungai yang keruh tampak seperti satu zat, padahal ia adalah <b>campuran</b>: air, butiran tanah, sisa daun, zat berbau, bahkan kuman. Kunci menjernihkannya adalah memahami <b>sifat setiap komponen campuran</b>, lalu memilih cara memisahkan yang tepat.',
@@ -323,6 +366,7 @@ pasangMateri({
 }, {
   troli: ['gaya', 'newton', 'neraca pegas', 'gaya gesek', 'gesekan luncur', 'gesekan guling', 'resultan gaya', 'percepatan', 'glb', 'glbb', 'kelajuan', 'tekanan', 'pelumas', 'gaya normal'],
   identifikasi: ['klasifikasi', 'identifikasi', 'kunci dikotomi', 'struktur tubuh', 'tulang belakang', 'vertebrata', 'avertebrata', 'serangga', 'arachnida', 'amfibi', 'reptil', 'spesies', 'genus', 'nama ilmiah'],
+  aksiiklim: ['perubahan iklim', 'mitigasi', 'adaptasi', 'jejak karbon', 'faktor emisi', 'co2e', 'gas rumah kaca', 'metana', 'emisi', 'rob', 'sumur resapan', 'mangrove', 'energi terbarukan', 'audit'],
   penjernih: ['campuran', 'heterogen', 'homogen', 'filtrasi', 'adsorpsi', 'sedimentasi', 'ukuran partikel', 'celah', 'kuman', 'rebus'],
   pendingin: ['suhu', 'kalor', 'konduksi', 'konveksi', 'radiasi', 'isolator', 'konduktor', 'kalor lebur', 'rongga udara'],
   pengering: ['radiasi', 'penguapan', 'kelembapan', 'konveksi', 'ventilasi', 'efek rumah kaca', 'warna gelap'],

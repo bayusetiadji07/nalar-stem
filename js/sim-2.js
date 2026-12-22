@@ -1249,3 +1249,179 @@ function gambarKunci(ctx, W, H, v, h, p) {
 Object.assign(SIM, {
   identifikasi: { hitung: hitungKunci, kriteria: kriteriaKunci, gambar: gambarKunci, sumbuX: ['jumlah'], sumbuY: ['terpisah', 'tepat', 'waktu', 'langkah'] }
 });
+
+/* ---------------------------------------------------------
+   AKSI IKLIM — rencana mitigasi dan adaptasi sekolah pesisir (300 murid)
+   Emisi = kegiatan × faktor emisi. Angka dibulatkan untuk pembelajaran:
+     listrik 900 kWh/bulan × ± 0,85 kg CO₂/kWh                      → 9,2 ton/tahun
+     180 murid diantar motor 6 km/hari × 230 hari × 0,05 kg/km       → 12,4 ton/tahun
+     sampah 20 kg/hari × 230 hari × ± 0,6 kg CO₂e/kg di TPA          → 2,8 ton/tahun
+   Satu pohon yang dirawat ± 10 kg CO₂/tahun pada tahun ke-5 (pohon muda menyerap sedikit).
+   Hari belajar terganggu = rob + banjir hujan + panas ekstrem + kurang air. Jumlah harinya,
+   biaya, dan keikutsertaan warga sekolah adalah ANGKA PERKIRAAN model, bukan hasil penelitian.
+   --------------------------------------------------------- */
+const EMISI_SEKOLAH = { antar: 12.4, listrik: 9.2, sampah: 2.8 };
+const TOTAL_EMISI = 24.4;
+const HARI_GANGGU = { rob: 5, hujan: 4, panas: 7, air: 6 };
+const TOTAL_GANGGU = 22;
+const LISTRIK_AKSI = {
+  lama: { nama: 'Lampu lama, sering lupa dimatikan', harga: 0 },
+  hemat: { nama: 'Lampu LED + jadwal mematikan', harga: 5e6 }
+};
+const SAMPAH_AKSI = {
+  campur: { nama: 'Dicampur, dibuang ke TPA', kurang: 0, harga: 0, rawat: 0 },
+  pilah: { nama: 'Dipilah ke bank sampah', kurang: 0.7, harga: 1e6, rawat: 3e5 },
+  kompos: { nama: 'Dipilah + dikompos', kurang: 2.2, harga: 3e6, rawat: 1e6 }
+};
+// rob/hujan = bagian gangguan yang dicegah; serap = ton CO₂/tahun
+const LINDUNG_AKSI = {
+  tanpa: { nama: 'Belum ada perlindungan', rob: 0, hujan: 0, harga: 0, rawat: 0, serap: 0 },
+  resapan: { nama: 'Sumur resapan + saluran', rob: 0.1, hujan: 0.8, harga: 6e6, rawat: 3e5, serap: 0 },
+  mangrove: { nama: 'Sabuk mangrove di pantai', rob: 0.4, hujan: 0, harga: 6e6, rawat: 5e5, serap: 0.6 },
+  gabung: { nama: 'Mangrove + sumur resapan', rob: 0.46, hujan: 0.8, harga: 12e6, rawat: 8e5, serap: 0.6 },
+  tanggul: { nama: 'Tanggul beton + pompa', rob: 0.85, hujan: 0.3, harga: 24e6, rawat: 25e5, serap: 0 }
+};
+// ikut = bagian ajakan yang benar-benar dijalankan; hidup = bagian pohon yang bertahan
+const KELOLA_AKSI = {
+  poster: { nama: 'Poster ajakan sekali pasang', ikut: 0.5, hidup: 0.55, harga: 3e5, rawat: 0 },
+  tim: { nama: 'Tim iklim + jadwal piket + catatan bulanan', ikut: 0.9, hidup: 0.9, harga: 1e6, rawat: 15e5 }
+};
+function hitungAksi(v) {
+  const S = SAMPAH_AKSI[v.sampah], L = LINDUNG_AKSI[v.lindung], K = KELOLA_AKSI[v.kelola], hemat = v.listrik === 'hemat';
+  // mencegah: kurangi emisi dari sumbernya, lalu serap sisanya
+  const pakai = EMISI_SEKOLAH.listrik * (hemat ? 0.85 * (1 - 0.2 * K.ikut) : 1);   // LED −15%, kebiasaan mematikan sampai −20%
+  const surya = Math.min(0.8 * +v.panel, pakai);                                  // 1 kWp ≈ 950 kWh terpakai per tahun
+  const beralih = +v.alih * K.ikut * (1 - +v.alih / 200);                         // makin tinggi target, makin jauh rumah yang tersisa
+  const antar = EMISI_SEKOLAH.antar * (1 - beralih / 100), listrik = pakai - surya, sampah = EMISI_SEKOLAH.sampah - S.kurang * K.ikut;
+  const hidup = +v.pohon * K.hidup, serap = hidup * 0.01 + L.serap * K.ikut / 0.9;
+  const kotor = antar + listrik + sampah, emisi = kotor - serap;
+  // mengatasi: kurangi gangguan yang sudah terjadi
+  const rob = HARI_GANGGU.rob * (1 - L.rob), hujan = HARI_GANGGU.hujan * (1 - L.hujan);
+  const panas = HARI_GANGGU.panas * (1 - 0.8 * (1 - Math.exp(-hidup / 40))), air = Math.max(0, HARI_GANGGU.air - +v.tandon);
+  const biaya = LISTRIK_AKSI[v.listrik].harga + 12e6 * +v.panel + 12e4 * +v.alih + S.harga + 1e5 * +v.pohon + L.harga + 15e5 * +v.tandon + K.harga;
+  const rawat = 3e5 * +v.panel + 2e4 * +v.alih + S.rawat + 15e3 * +v.pohon + L.rawat + 5e4 * +v.tandon + K.rawat;
+  return {
+    emisi: bulat(emisi), turun: Math.floor(100 * (1 - emisi / TOTAL_EMISI) + 1e-9), serap: bulat(serap, 2),
+    genang: bulat(rob + hujan), ganggu: bulat(rob + hujan + panas + air), biaya, rawat,
+    _b: { antar, listrik, sampah, serap, kotor, rob, hujan, panas, air, beralih, hidup }
+  };
+}
+function kriteriaAksi(v, h) {
+  return [
+    { teks: 'Emisi bersih turun ≥ 30%', lulus: h.turun >= 30, nilai: `${h.turun}%` },
+    { teks: 'Hari belajar terganggu ≤ 10 per tahun', lulus: h.ganggu <= 10, nilai: `${fx(h.ganggu)} hari` },
+    { teks: 'Dana awal ≤ Rp 45 juta', lulus: h.biaya <= 45e6, nilai: rp(h.biaya) },
+    { teks: 'Perawatan ≤ Rp 6 juta per tahun', lulus: h.rawat <= 6e6, nilai: rp(h.rawat) }
+  ];
+}
+// bilah bertumpuk: ruas = [[nilai, warna, nama]], batas = garis syarat
+function bilahTumpuk(ctx, x, y, w, maks, ruas, batas) {
+  ctx.fillStyle = '#e2e8f0'; kotakBulat(ctx, x, y, w, 13, 4); ctx.fill();
+  let xs = x;
+  ruas.forEach(([n, warna, nama]) => {
+    const l = w * jepit(n / maks, 0, 1);
+    if (l < 0.5) return;
+    ctx.fillStyle = warna; ctx.fillRect(xs, y, l, 13);
+    ctx.font = '600 9px "Plus Jakarta Sans", system-ui, sans-serif';
+    if (ctx.measureText(nama).width + 8 < l) label(ctx, nama, xs + 4, y + 7, { ukuran: 9, warna: '#fff' });
+    xs += l;
+  });
+  const xb = x + w * batas / maks;
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(xb - 1, y - 3, 2, 19);
+}
+function gambarAksi(ctx, W, H, v, h, p) {
+  const b = h._b, t = mulus(p), lantai = H - 78, sempit = W < 380, xLaut = W * 0.17, z = sempit ? 1 : 1.5;   // z = pembesar untuk layar lebar
+  if (!latar(ctx, W, H, 'bg-pesisir-langit', 0.52, lantai - 4)) langit(ctx, W, H, true);
+  const di = (awal, akhir) => lerp(awal, akhir, t);
+
+  // laut: pasang naik-turun; makin banyak rob tersisa, makin jauh air masuk
+  const pasang = Math.max(0, Math.sin(p * 16)) * (p > 0 && p < 1 ? 1 : 0.45);
+  const masuk = xLaut + (W * 0.16) * (di(HARI_GANGGU.rob, b.rob) / HARI_GANGGU.rob) * pasang;
+  // halaman sekolah
+  ctx.fillStyle = '#86c06c'; ctx.fillRect(0, lantai, W, 30);
+  ctx.fillStyle = '#64748b'; ctx.fillRect(0, lantai + 28, W, 24);
+  ctx.fillStyle = '#6ba354'; ctx.fillRect(0, lantai + 52, W, H - lantai - 52);
+  ctx.strokeStyle = '#f8fafc'; ctx.lineWidth = 1.5; ctx.setLineDash([8, 8]); ctx.beginPath(); ctx.moveTo(xLaut + 14, lantai + 40); ctx.lineTo(W, lantai + 40); ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = '#0ea5e9'; ctx.beginPath(); ctx.moveTo(0, lantai - 6 - pasang * 4); ctx.lineTo(xLaut - 4, lantai - 5 - pasang * 4); ctx.lineTo(masuk, lantai + 8); ctx.lineTo(masuk - 6, lantai + 26); ctx.lineTo(xLaut - 8, lantai + 52); ctx.lineTo(0, lantai + 52); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#e0f2fe'; ctx.lineWidth = 1.5;
+  for (let g = 0; g < 3; g++) { ctx.beginPath(); for (let x = 0; x <= xLaut - 8; x += 4) { const y = lantai + 6 + g * 14 + Math.sin(x / 7 - p * 20 + g) * 2.2; x ? ctx.lineTo(x, y) : ctx.moveTo(x, y); } ctx.stroke(); }
+  // genangan hujan di halaman
+  const genang = di(HARI_GANGGU.hujan, b.hujan) / HARI_GANGGU.hujan;
+  if (genang > 0.05) { ctx.fillStyle = 'rgba(56,189,248,.75)'; ctx.beginPath(); ctx.ellipse(W * 0.47, lantai + 19, W * 0.13 * genang, 5.5, 0, 0, 7); ctx.fill(); }
+
+  // pohon peneduh: satu gambar mewakili 10 batang, tumbuh selama animasi, yang mati tidak tergambar
+  const nPohon = Math.round(b.hidup / 10), besar = (17 + 25 * t) * z;
+  const tempat = [0.27, 0.95, 0.35, 0.89, 0.31, 0.43, 0.98, 0.39, 0.92];
+  for (let k = 0; k < Math.min(nPohon, 9); k++) {
+    const x = W * tempat[k], y = lantai + (k % 2 ? 4 : 0);
+    if (!benda(ctx, 'pohon-peneduh', x, y, besar, { ay: 1 })) { ctx.fillStyle = '#78350f'; ctx.fillRect(x - 1.5, y - besar * 0.5, 3, besar * 0.5); ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(x, y - besar * 0.65, besar * 0.35, 0, 7); ctx.fill(); }
+  }
+
+  // gedung sekolah
+  const gx = W * 0.5, gl = W * 0.33, gt = 40 * z, gy = lantai - gt;
+  ctx.fillStyle = '#fef3c7'; ctx.fillRect(gx, gy, gl, gt); ctx.strokeStyle = '#92400e'; ctx.lineWidth = 1; ctx.strokeRect(gx, gy, gl, gt);
+  ctx.fillStyle = '#c2410c'; ctx.beginPath(); ctx.moveTo(gx - 8, gy); ctx.lineTo(gx + 12, gy - 26 * z); ctx.lineTo(gx + gl - 12, gy - 26 * z); ctx.lineTo(gx + gl + 8, gy); ctx.closePath(); ctx.fill();
+  const nJendela = 5, sj = gl / nJendela;
+  for (let k = 0; k < nJendela; k++) {
+    const pintu = k === 2;
+    ctx.fillStyle = pintu ? '#0f766e' : v.listrik === 'hemat' && k % 2 ? '#94a3b8' : '#fde047';       // kelas kosong: lampunya dimatikan
+    ctx.fillRect(gx + k * sj + sj * 0.22, gy + (pintu ? 12 : 10) * z, sj * 0.56, pintu ? gt - 12 * z : 15 * z);
+  }
+  // panel surya di atap
+  for (let k = 0; k < +v.panel; k++) {
+    const l = (gl - 34) / 4, x = gx + 17 + k * l;
+    ctx.fillStyle = '#1e3a8a'; ctx.fillRect(x + 1.5, gy - 21 * z, l - 3, 15 * z); ctx.strokeStyle = '#93c5fd'; ctx.lineWidth = 0.8; ctx.strokeRect(x + 1.5, gy - 21 * z, l - 3, 15 * z);
+    ctx.beginPath(); ctx.moveTo(x + l / 2, gy - 21 * z); ctx.lineTo(x + l / 2, gy - 6 * z); ctx.moveTo(x + 1.5, gy - 13.5 * z); ctx.lineTo(x + l - 1.5, gy - 13.5 * z); ctx.stroke();
+  }
+  // tandon air hujan di samping gedung
+  if (+v.tandon) {
+    const th = (10 + 3.4 * +v.tandon) * z, tx = gx + gl + 3;
+    ctx.fillStyle = '#2563eb'; kotakBulat(ctx, tx, lantai - th, 15 * z, th, 3); ctx.fill();
+    ctx.fillStyle = 'rgba(255,255,255,.35)'; ctx.fillRect(tx + 2, lantai - th + 3, 3, th - 6);
+  }
+  // tempat sampah
+  const bak = { campur: ['#475569'], pilah: ['#16a34a', '#eab308', '#dc2626'], kompos: ['#16a34a', '#eab308', '#92400e'] }[v.sampah];
+  bak.forEach((warna, k) => { ctx.fillStyle = warna; ctx.fillRect(gx + 4 + k * 9, lantai + 2, 7, 9); ctx.fillRect(gx + 3 + k * 9, lantai, 9, 2); });
+  // perlindungan dari air
+  if (v.lindung === 'mangrove' || v.lindung === 'gabung') for (let k = 0; k < 4; k++) {
+    const x = xLaut * (0.42 + 0.19 * k), w = (12 + 11 * t) * z;
+    if (!benda(ctx, 'pohon-bakau', x, lantai + 7 + (k % 2) * 5, w, { ay: 1 })) { ctx.fillStyle = '#166534'; ctx.beginPath(); ctx.arc(x, lantai - 6, w * 0.4, 0, 7); ctx.fill(); }
+  }
+  if (v.lindung === 'resapan' || v.lindung === 'gabung') for (let k = 0; k < 3; k++) {
+    const x = W * (0.38 + k * 0.09);
+    ctx.fillStyle = '#334155'; ctx.beginPath(); ctx.ellipse(x, lantai + 21, 6, 2.6, 0, 0, 7); ctx.fill();
+    panah(ctx, x, lantai + 8 + ((p * 4 + k * 0.3) % 1) * 3, x, lantai + 20, '#0369a1', 2);
+  }
+  if (v.lindung === 'tanggul') { ctx.fillStyle = '#94a3b8'; ctx.fillRect(xLaut - 1, lantai - 13 * z, 8 * z, 13 * z + 29); ctx.fillStyle = '#cbd5e1'; ctx.fillRect(xLaut - 1, lantai - 13 * z, 8 * z, 4);
+    // pompa air: pipa mengambil genangan di halaman lalu membuangnya melewati tanggul
+    const mx = xLaut + 14 * z, my = lantai + 14;
+    ctx.strokeStyle = '#475569'; ctx.lineWidth = 3 * z; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(mx + 26 * z, my + 4); ctx.lineTo(mx + 5 * z, my + 4); ctx.lineTo(mx + 5 * z, lantai - 17 * z); ctx.lineTo(xLaut - 7 * z, lantai - 17 * z); ctx.lineTo(xLaut - 7 * z, lantai - 9 * z); ctx.stroke();
+    ctx.fillStyle = '#f59e0b'; kotakBulat(ctx, mx, my - 6 * z, 12 * z, 11 * z, 2); ctx.fill(); ctx.fillStyle = '#78350f'; ctx.beginPath(); ctx.arc(mx + 6 * z, my - 0.5 * z, 2.6 * z, 0, 7); ctx.fill();
+    if (p > 0) { ctx.strokeStyle = '#7dd3fc'; ctx.lineWidth = 2.4 * z; ctx.beginPath(); ctx.moveTo(xLaut - 7 * z, lantai - 8 * z); ctx.lineTo(xLaut - 7 * z, lantai - 1); ctx.stroke(); }
+  }
+
+  // perjalanan ke sekolah: 9 gambar mewakili 180 murid yang tadinya diantar motor
+  const nAlih = Math.round(9 * di(0, b.beralih) / 100);
+  for (let k = 0; k < 9; k++) {
+    const jalan = W - xLaut - 22, x = xLaut + 22 + ((k * jalan / 9 + p * jalan * (k < nAlih ? 0.6 : 1)) % jalan);
+    label(ctx, k < nAlih ? (k % 2 ? '🚶' : '🚲') : '🛵', x, lantai + (k % 2 ? 46 : 34), { ukuran: sempit ? 12 : 16, rata: 'center' });
+  }
+
+  // panel angka
+  const px = 8, pw = W - 16, maksE = TOTAL_EMISI, u = sempit ? 9.5 : 10.5;
+  ctx.fillStyle = 'rgba(255,255,255,.93)'; kotakBulat(ctx, px, 6, pw, 78, 9); ctx.fill();
+  const e = di(TOTAL_EMISI, h.emisi), g = di(TOTAL_GANGGU, h.ganggu), hijau = '#15803d', merah = '#b91c1c';
+  label(ctx, `Mencegah: emisi ${fx(e)} ton CO₂e/tahun`, px + 8, 16, { ukuran: u, tebal: true, warna: e <= TOTAL_EMISI * 0.7 + 0.05 ? hijau : merah });
+  label(ctx, 'batas 17,1', px + pw - 8, 16, { ukuran: 9, rata: 'right', warna: '#334155' });
+  const serap = di(0, b.serap);
+  // serapan "menghapus" ujung bilah: ruas emisi dikurangi dari sisi kanan, ditandai hijau
+  bilahTumpuk(ctx, px + 8, 26, pw - 16, maksE, [[di(EMISI_SEKOLAH.antar, b.antar), '#ea580c', sempit ? 'motor' : 'antar-jemput motor'], [di(EMISI_SEKOLAH.listrik, b.listrik), '#ca8a04', 'listrik'], [Math.max(0, di(EMISI_SEKOLAH.sampah, b.sampah) - serap), '#78716c', 'sampah'], [Math.min(serap, di(EMISI_SEKOLAH.sampah, b.sampah)), '#22c55e', 'diserap']], TOTAL_EMISI * 0.7);
+  label(ctx, `Mengatasi: ${fx(g)} hari belajar terganggu`, px + 8, 54, { ukuran: u, tebal: true, warna: g <= 10 ? hijau : merah });
+  label(ctx, 'batas 10', px + pw - 8, 54, { ukuran: 9, rata: 'right', warna: '#334155' });
+  bilahTumpuk(ctx, px + 8, 64, pw - 16, TOTAL_GANGGU, [[di(HARI_GANGGU.rob, b.rob), '#1d4ed8', 'rob'], [di(HARI_GANGGU.hujan, b.hujan), '#0891b2', 'banjir'], [di(HARI_GANGGU.panas, b.panas), '#dc2626', 'panas'], [di(HARI_GANGGU.air, b.air), '#a16207', 'kurang air']], 10);
+  label(ctx, p > 0 ? `tahun ke-${Math.min(5, 1 + Math.floor(p * 5))}` : 'keadaan sekarang', W - (p > 0 ? 44 : 66), 98, { ukuran: 10.5, tebal: true, rata: 'center', warna: '#0c4a6e', latar: 'rgba(255,255,255,.88)' });
+  if (p >= 1) hasilAkhir(ctx, W, H, `Emisi −${h.turun}% · terganggu ${fx(h.ganggu)} hari · ${fx(h.biaya / 1e6)} juta`, kriteriaAksi(v, h).every(k => k.lulus), h.turun >= 30 || h.ganggu <= 10);
+}
+Object.assign(SIM, {
+  aksiiklim: { hitung: hitungAksi, kriteria: kriteriaAksi, gambar: gambarAksi, sumbuX: ['alih', 'pohon', 'tandon', 'panel'], sumbuY: ['turun', 'ganggu', 'serap', 'biaya'] }
+});
