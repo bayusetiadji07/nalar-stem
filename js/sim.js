@@ -29,6 +29,10 @@ function panah(ctx, x1, y1, x2, y2, warna, tebal = 3) {
   ctx.lineTo(x2 - k * Math.cos(a + 0.45), y2 - k * Math.sin(a + 0.45));
   ctx.closePath(); ctx.fill();
 }
+// Sebelum diuji (p = 0) gambar tidak boleh membocorkan hasil: angkanya ditulis "?", dan benda gambar yang ukurannya
+// bergantung pada hasil (panjang panah, jumlah gelembung, warna batang, …) memakai bentuk netral sampai tombol Uji ditekan.
+const AJAK_UJI = 'Tulis prediksimu, lalu tekan Uji';
+function nilaiUji(p, nilai) { return p > 0 ? nilai : '?'; }
 function label(ctx, teks, x, y, opsi = {}) {
   ctx.font = `${opsi.tebal ? '700' : '600'} ${opsi.ukuran || 12}px "Plus Jakarta Sans", system-ui, sans-serif`;
   ctx.textAlign = opsi.rata || 'left';
@@ -450,7 +454,7 @@ function gambarPendingin(ctx, W, H, v, h, p) {
   ctx.fillStyle = 'rgba(56,189,248,.35)';
   ctx.fillRect(x + tb, dasar + 6 - (1 - sisa) * 14, lebar - 2 * tb, (1 - sisa) * 14);
   // panah kalor
-  const tebalP = jepit(h.laju / 8, 1.5, 8);
+  const tebalP = p > 0 ? jepit(h.laju / 8, 1.5, 8) : 3;
   panah(ctx, x - 50, y + tinggi / 2, x - 6, y + tinggi / 2, '#ef4444', tebalP);
   panah(ctx, x + lebar + 50, y + tinggi / 2, x + lebar + 6, y + tinggi / 2, '#ef4444', tebalP);
   if (p > 0) label(ctx, `Kalor masuk ${fx(h.laju)} W`, x + lebar / 2, y - 34 - celah, { rata: 'center', ukuran: 12, latar: '#fee2e2', warna: '#b91c1c' });
@@ -539,11 +543,12 @@ function gambarHidroponik(ctx, W, H, v, h, p) {
   const hari = Math.round(21 * p);
   const m = 3.5 * Math.exp(0.2 * h._P * hari);
   const skala = jepit(Math.cbrt(Math.min(m, 350)) / Math.cbrt(350), 0.12, 1);
-  const layu = h.kondisi.startsWith('Layu') || h.kondisi.startsWith('Kuning');
-  const warnaDaun = layu ? '#a3a33a' : h.kondisi.startsWith('Pucat') ? '#86efac' : '#16a34a';
+  const kondisi = p > 0.35 ? h.kondisi : 'Sehat'; // gejala baru tampak setelah tanaman tumbuh beberapa hari
+  const layu = kondisi.startsWith('Layu') || kondisi.startsWith('Kuning');
+  const warnaDaun = layu ? '#a3a33a' : kondisi.startsWith('Pucat') ? '#86efac' : '#16a34a';
   const tahap = Math.min(5, Math.max(1, Math.ceil(skala * 5)));
   const namaSawi = layu ? 'sawi-layu' : `sawi-${tahap}`;
-  const pucat = h.kondisi.startsWith('Pucat') || h.kondisi.startsWith('Kuning');
+  const pucat = kondisi.startsWith('Pucat') || kondisi.startsWith('Kuning');
   [-sp * 0.55, 0, sp * 0.55].forEach((dx, i) => {
     const px = cx + dx, py = tY;
     if (aset(namaSawi)) {
@@ -557,7 +562,7 @@ function gambarHidroponik(ctx, W, H, v, h, p) {
     ctx.fillStyle = '#e2e8f0'; ctx.fillRect(px - 14, py - 8, 28, 12);
     ctx.strokeStyle = '#e7e5e4'; ctx.lineWidth = 1.5;
     for (let a = 0; a < 5; a++) { ctx.beginPath(); ctx.moveTo(px - 6 + a * 3, py + 4); ctx.quadraticCurveTo(px - 10 + a * 5, py + 30, px - 4 + a * 2, py + 48 * skala + 8); ctx.stroke(); }
-    const tinggiBtg = 16 + 110 * skala * (h.kondisi.startsWith('Pucat') ? 1.25 : 1);
+    const tinggiBtg = 16 + 110 * skala * (kondisi.startsWith('Pucat') ? 1.25 : 1);
     ctx.strokeStyle = '#65a30d'; ctx.lineWidth = 3;
     ctx.beginPath(); ctx.moveTo(px, py - 8); ctx.lineTo(px, py - 8 - tinggiBtg * 0.6); ctx.stroke();
     const nDaun = 3 + Math.round(5 * skala);
@@ -587,10 +592,11 @@ function gambarHidroponik(ctx, W, H, v, h, p) {
     const y = 48 + i * 34;
     label(ctx, nama, gx, y, { ukuran: 11, warna: '#334155' });
     ctx.fillStyle = '#e2e8f0'; kotakBulat(ctx, gx, y + 9, gw, 10, 5); ctx.fill();
+    if (p <= 0) return;
     ctx.fillStyle = nama === h.pembatas ? '#dc2626' : '#16a34a';
     kotakBulat(ctx, gx, y + 9, gw * jepit(nilai, 0.02, 1.1) / 1.1, 10, 5); ctx.fill();
   });
-  label(ctx, `Pembatas: ${h.pembatas}`, gx, 48 + 5 * 34 + 6, { ukuran: 12, latar: '#fee2e2', warna: '#b91c1c' });
+  label(ctx, `Pembatas: ${nilaiUji(p, h.pembatas)}`, gx, 48 + 5 * 34 + 6, { ukuran: 12, latar: '#fee2e2', warna: '#b91c1c' });
   label(ctx, `Hari ke-${hari} · ${Math.round(Math.min(m, 350))} g`, cx, H - 14, { rata: 'center', ukuran: 13, tebal: true, warna: '#14532d', latar: adaLatar ? 'rgba(255,255,255,.9)' : undefined });
   if (p >= 1) {
     const ok = h.massa >= 100 && h.kondisi === 'Sehat';
@@ -801,7 +807,8 @@ function gambarRoketAir(ctx, W, H, v, h, p) {
   const tanah = H - 34, x0 = 30, jMaks = 70;
   const adaLatar = latar(ctx, W, H, 'bg-lapangan', 0.9, tanah);
   if (!adaLatar) { ctx.fillStyle = '#e0f2fe'; ctx.fillRect(0, 0, W, H); }
-  const s = Math.min((W - x0 - 14) / jMaks, (tanah - 40) / Math.max(12, h.tinggi * 1.15));
+  const skalaMuat = tinggi => Math.min((W - x0 - 14) / jMaks, (tanah - 40) / Math.max(12, tinggi * 1.15));
+  const s = lerp(skalaMuat(0), skalaMuat(h.tinggi), mulus(jepit(p / 0.2, 0, 1))); // skala menyesuaikan tinggi terbang setelah uji dimulai
   const X = m => x0 + m * s, Y = m => tanah - m * s;
   ctx.fillStyle = adaLatar ? 'rgba(134,239,172,.55)' : '#86efac'; ctx.fillRect(0, tanah, W, H - tanah);
   ctx.fillStyle = 'rgba(22,163,74,.22)'; ctx.fillRect(X(40), tanah - 6, X(60) - X(40), 10);
@@ -963,7 +970,7 @@ function gambarJembatan(ctx, W, H, v, h, p) {
   const sag = x => { const u = (x - kiri) / bentang; return lendut * Math.sin(Math.PI * u); };
   const tinggiPx = Math.min(bentang * (+v.tinggi / 40), H * 0.36);
   const tebal = 1.5 + +v.lapis * 1.3;
-  const warnaBatang = b => (b && b === h._lemah && (patah || rasio > 0.8) ? '#dc2626' : b && b.jenis === 'tekan' ? '#ea580c' : '#2563eb');
+  const warnaBatang = b => (b && b === h._lemah && (patah || (rasio > 0.8 && p > 0.5)) ? '#dc2626' : b && b.jenis === 'tekan' ? '#ea580c' : '#2563eb');
   const cari = kata => h._batang.find(b => b.nama.toLowerCase().includes(kata));
   const garis = (x1, y1, x2, y2, b, putus) => {
     ctx.strokeStyle = warnaBatang(b); ctx.lineWidth = tebal; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
@@ -1633,9 +1640,9 @@ function gambarPesawat(ctx, W, H, v, h, p) {
     label(ctx, `${v.massa} kg`, x, yBawah - lebarKarung * 0.4, { rata: 'center', ukuran: 11, tebal: true, warna: '#fff', latar: 'rgba(120,53,15,.8)' });
   };
   const panahGaya = (x, y, arahY) => {
-    const pj = jepit(h.gaya / 6, 18, 90);
-    panah(ctx, x, y, x, y + arahY * pj, h.gaya > 200 ? '#dc2626' : '#16a34a', 3.5);
-    label(ctx, `F = ${h.gaya} N`, x + 10, y + arahY * pj / 2, { ukuran: 12, tebal: true, warna: '#fff', latar: h.gaya > 200 ? '#dc2626' : '#15803d' });
+    const pj = p > 0 ? jepit(h.gaya / 6, 18, 90) : 45;
+    panah(ctx, x, y, x, y + arahY * pj, p <= 0 ? '#64748b' : h.gaya > 200 ? '#dc2626' : '#16a34a', 3.5);
+    label(ctx, `F = ${nilaiUji(p, h.gaya)} N`, x + 10, y + arahY * pj / 2, { ukuran: 12, tebal: true, warna: '#fff', latar: p <= 0 ? '#475569' : h.gaya > 200 ? '#dc2626' : '#15803d' });
   };
   if (v.alat === 'tuas') {
     const P = +v.panjangTuas, Lb = Math.min(+v.lenganBeban, P - 0.1), Lk = P - Lb;
@@ -1691,10 +1698,10 @@ function gambarPesawat(ctx, W, H, v, h, p) {
     karung(cx, karungBawah);
     if (arah === 1) orangKecil(ctx, tanganX + 26, tanah, 0.55 * s);
     panahGaya(tanganX, tanganY, arah);
-    label(ctx, `tali ditarik ${fx(h.jarak, 2)} m`, tanganX + 12, tanah - 8, { ukuran: 10, warna: '#334155', latar: 'rgba(255,255,255,.85)' });
+    label(ctx, `tali ditarik ${nilaiUji(p, fx(h.jarak, 2))} m`, tanganX + 12, tanah - 8, { ukuran: 10, warna: '#334155', latar: 'rgba(255,255,255,.85)' });
     if (v.kondisi !== 'dilumasi') label(ctx, 'katrol berkarat', cx - 90, atas + 22, { ukuran: 10, warna: '#b45309', latar: 'rgba(255,255,255,.85)' });
   }
-  label(ctx, `${h._A.nama} · KM ideal ${fx(h.kmIdeal, 2)}`, 12, 16, { ukuran: 11, tebal: true, warna: '#334155', latar: 'rgba(255,255,255,.9)' });
+  label(ctx, `${h._A.nama} · KM ideal ${nilaiUji(p, fx(h.kmIdeal, 2))}`, 12, 16, { ukuran: 11, tebal: true, warna: '#334155', latar: 'rgba(255,255,255,.9)' });
   if (p >= 1) {
     const teks = h._patah ? `Tuas patah — momen ${Math.round(h._momen)} N·m melebihi 400 N·m` : h.gaya > 200 ? `Terlalu berat: butuh ${h.gaya} N (± ${fx(h.setara)} kg)` : h.naik < TINGGI_GEROBAK ? `Karung hanya naik ${fx(h.naik, 2)} m — belum sampai bak` : `Berhasil! Gaya ${h.gaya} N · usaha ${h.usahaKuasa} J untuk ${h.usahaBeban} J`;
     label(ctx, teks, W / 2, H - 14, { rata: 'center', tebal: true, ukuran: 12, warna: '#fff', latar: gagal ? '#b45309' : '#15803d' });
@@ -1771,7 +1778,9 @@ function gambarOptik(ctx, W, H, v, h, p) {
   const kiriBenda = cermin ? -1 : -1;              // benda selalu di kiri komponen
   // skala menyesuaikan jarak yang dipakai agar HP, titik fokus, bayangan & dinding tetap terlihat
   const sBenda = (W * 0.26) / Math.max(s * 1.15, Math.abs(f) * 2.2, 12);
-  const sLayar = (cermin ? W * 0.7 : W * 0.58) / Math.max(D * 1.05, h._sb > 0 && isFinite(h._sb) ? h._sb * 1.05 : 0, 50);
+  // letak bayangan baru ikut menentukan skala setelah uji dimulai, supaya posisi dinding tidak membocorkannya
+  const muatLayar = sb => (cermin ? W * 0.7 : W * 0.58) / Math.max(D * 1.05, sb > 0 && isFinite(sb) ? sb * 1.05 : 0, 50);
+  const sLayar = lerp(muatLayar(0), muatLayar(h._sb), mulus(jepit(p / 0.15, 0, 1)));
   const xBenda = xE + kiriBenda * s * sBenda;
   const xLayar = cermin ? xE - D * sLayar : xE + D * sLayar;
   const xBay = !isFinite(h._sb) ? null : cermin ? xE - h._sb * (h._sb > 0 ? sLayar : sBenda) : xE + h._sb * (h._sb > 0 ? sLayar : sBenda);
@@ -1822,7 +1831,7 @@ function gambarOptik(ctx, W, H, v, h, p) {
     ctx.stroke();
   };
   const xUjung = arahKeluar > 0 ? W : 0;
-  if (xBay !== null) {
+  if (p > 0 && xBay !== null) {
     // 1) sejajar sumbu → melewati bayangan; 2) melalui pusat → melewati bayangan
     const tuju = [xBay, bayY];
     const lanjut = (a, b) => { const dx = b[0] - a[0], dy = b[1] - a[1]; const k = (xUjung - a[0]) / (dx || 1e-6); return h._nyata ? [xUjung, a[1] + dy * Math.max(k, 1)] : [xUjung, a[1] - dy * Math.abs((xUjung - a[0]) / (dx || 1e-6))]; };
@@ -1861,7 +1870,7 @@ function gambarOptik(ctx, W, H, v, h, p) {
     g2.addColorStop(0, `rgba(255,255,255,${0.25 * muncul})`); g2.addColorStop(1, 'rgba(255,255,255,0)');
     ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(xLayar, sumbuY, 60, 0, 7); ctx.fill();
   }
-  label(ctx, `f = ${fx(Math.abs(f))} cm · s = ${s} cm · s' = ${h.bayangan === '∞' ? '∞' : fx(h.bayangan)} cm`, 12, 16, { ukuran: 11, tebal: true, warna: '#e2e8f0', latar: 'rgba(15,23,42,.8)' });
+  label(ctx, `f = ${fx(Math.abs(f))} cm · s = ${s} cm · s' = ${nilaiUji(p, h.bayangan === '∞' ? '∞' : fx(h.bayangan))} cm`, 12, 16, { ukuran: 11, tebal: true, warna: '#e2e8f0', latar: 'rgba(15,23,42,.8)' });
   if (p >= 1) {
     const ok = h._nyata && h.tajam >= 80 && h.lebar >= 60 && h.terang >= 40 && h._tegak;
     const teks = !h._nyata ? 'Bayangan maya — tidak bisa ditangkap dinding' : `${h.sifat} · lebar ${h.lebar} cm · tajam ${h.tajam}% · terang ${h.terang}`;
@@ -2157,11 +2166,11 @@ function gambarGempa(ctx, W, H, v, h, p) {
     ctx.stroke();
   };
   const ampMeja = sh * 0.12;
-  jejak(ampMeja, 'rgba(148,163,184,.8)', 0, 1.5);
+  jejak(p > 0 ? ampMeja : 0, 'rgba(148,163,184,.8)', 0, 1.5); // sebelum uji: garis datar
   const lentur = h.simpangan / +v.amplitudo;   // goyangan atap relatif terhadap dasar rumah (penentu kerusakan)
-  jejak(Math.min(sh * 0.42, ampMeja * Math.max(0.05, lentur)), '#f87171', fase, 2);
+  if (p > 0) jejak(Math.min(sh * 0.42, ampMeja * Math.max(0.05, lentur)), '#f87171', fase, 2);
   label(ctx, 'seismograf', sx + 6, sy + 10, { ukuran: 9, warna: '#94a3b8' });
-  label(ctx, `lenturan atap ×${fx(lentur, 2)}`, sx + sw - 6, sy + 10, { rata: 'right', ukuran: 10, tebal: true, warna: '#fca5a5' });
+  label(ctx, `lenturan atap ×${nilaiUji(p, fx(lentur, 2))}`, sx + sw - 6, sy + 10, { rata: 'right', ukuran: 10, tebal: true, warna: '#fca5a5' });
   label(ctx, '— meja', sx + sw - 6, sy + sh - 9, { rata: 'right', ukuran: 9, warna: '#94a3b8' });
   // meter resonansi: frekuensi alami vs 3 Hz
   const mx = sx, my = sy + sh + 16, mw = sw;
@@ -2169,8 +2178,8 @@ function gambarGempa(ctx, W, H, v, h, p) {
   const posisi = f => mx + mw * jepit(f / 9, 0, 1);
   ctx.fillStyle = 'rgba(220,38,38,.35)'; ctx.fillRect(posisi(2.3), my, posisi(3.9) - posisi(2.3), 10);
   ctx.fillStyle = '#dc2626'; ctx.fillRect(posisi(FREK_MEJA) - 1, my - 3, 2, 16);
-  ctx.fillStyle = '#0f766e'; ctx.beginPath(); ctx.arc(posisi(h.frekuensiAlami), my + 5, 6, 0, 7); ctx.fill();
-  label(ctx, `frekuensi alami ${fx(h.frekuensiAlami, 2)} Hz`, mx, my + 26, { ukuran: 10, tebal: true, warna: '#0f766e' });
+  if (p > 0) { ctx.fillStyle = '#0f766e'; ctx.beginPath(); ctx.arc(posisi(h.frekuensiAlami), my + 5, 6, 0, 7); ctx.fill(); }
+  label(ctx, `frekuensi alami ${nilaiUji(p, fx(h.frekuensiAlami, 2))} Hz`, mx, my + 26, { ukuran: 10, tebal: true, warna: '#0f766e' });
   label(ctx, 'zona resonansi', posisi(3.1), my - 10, { rata: 'center', ukuran: 9, warna: '#b91c1c' });
   label(ctx, `${n} lantai · ${h._P.nama}`, 12, 16, { ukuran: 11, tebal: true, warna: '#334155', latar: 'rgba(255,255,255,.9)' });
   if (p >= 1) {

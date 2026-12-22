@@ -732,7 +732,7 @@ function pasangLab(m, st) {
   const hias3d = () => {
     const { v, h, p, piala } = kini, { ctx, W, H } = siapkanKanvas(cv, tinggiKanvas());
     lab3.ukuran(W, H);
-    sim.tiga.hias(ctx, W, H, v, h, p);
+    sim.tiga.hias(ctx, W, H, v, h, p, lab3.titik);
     const t = diubah && sim.tiga.titik(v)[diubah], q = t && lab3.titik(t[0], t[1], t[2]);
     if (q) { // label penunjuk pada benda yang baru saja diubah murid
       ctx.font = '700 11px "Plus Jakarta Sans", system-ui, sans-serif';
@@ -799,7 +799,7 @@ function pasangLab(m, st) {
     else { info.className = 'adil-info merah'; info.textContent = `⚠ Kamu mengubah ${ubah.length} variabel sekaligus (${ubah.join(', ')}). Penyebab perubahan hasil jadi sulit dipastikan.`; }
     $('#prediksi').value = '';
     const b = $('#bUji'); b.disabled = true; diubah = null;
-    const mulai = performance.now(), durasi = 2400;
+    const mulai = performance.now(), durasi = lab3 && sim.tiga.lama ? sim.tiga.lama(h) : 2400;
     const langkahAnim = (t) => {
       const p = Math.min(1, (t - mulai) / durasi);
       lukis(h, p);
@@ -822,7 +822,7 @@ function pasangLab(m, st) {
   if (bDengar) bDengar.onclick = () => { try { sim.suara(st.v, sim.hitung(st.v)); } catch (e) { toast('Suara tidak dapat diputar di perangkat ini', 'peringatan'); } };
   pasangHapusUji(m, st);
   pasangGrafik(m, st);
-  const ukur = () => { cancelAnimationFrame(anim); gambar(samaDenganTerakhir() ? 1 : 0); gambarGrafik(m, st); };
+  const ukur = () => { if (!$('#bUji').disabled) gambar(samaDenganTerakhir() ? 1 : 0); gambarGrafik(m, st); }; // saat animasi uji, bingkai berikutnya sudah memakai ukuran baru
   // gambar ilustrasi dimuat bertahap: gambar ulang kanvas saat tiba (kecuali sedang animasi)
   const asetTiba = () => { const b = $('#bUji'); if (b && !b.disabled) gambar(samaDenganTerakhir() ? 1 : 0); };
   window.addEventListener('resize', ukur);

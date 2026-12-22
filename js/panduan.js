@@ -227,7 +227,7 @@ function halGuru() {
     <div class="bk-dua">
       ${hp('ss-lab.jpg', 'Laboratorium maya: atur variabel lalu uji')}
       <div>${langkah([`Atur variabel dengan penggeser atau pilihan (mis. volume cuka, massa soda kue, sudut).`, `Tulis dugaan di kolom <b>Prediksimu (opsional): aku menduga …</b> — kebiasaan ini dihitung di Peta Jejak.`, `Ketuk ${tombol('▶ Uji Rancangan')}. Animasi berjalan dan hasil muncul beserta tanda kriteria yang terpenuhi.`, `Setiap uji masuk ke <b>Tabel data uji</b>; sel yang berubah diberi warna. Grafik dapat dibuat dengan memilih sumbu X dan Y sendiri.`, `<b>Detektor uji adil</b> memberi tanda hijau bila hanya satu variabel yang diubah, dan peringatan bila lebih dari satu.`])}
-      <p><b>Tampilan 3D (Misi 27).</b> Geser gambar ke samping untuk memutar maket sekolah, ketuk ${tombol('＋')} ${tombol('－')} untuk memperbesar atau memperkecil, dan ${tombol('2D')} bila HP murid terasa lambat. Hasil hitungannya sama.</p>
+      <p><b>Tampilan 3D (Misi 25 dan 27).</b> Geser gambar ke samping untuk memutar maket, ketuk ${tombol('＋')} ${tombol('－')} untuk memperbesar atau memperkecil, dan ${tombol('2D')} bila HP murid terasa lambat. Hasil hitungannya sama.</p>
       ${kotak('tips', '💡 Kalimat ajaib guru', '<p>“Variabel apa yang kamu ubah? Apa yang kamu jaga tetap sama?” Ulangi pertanyaan ini setiap berkeliling.</p>')}</div>
     </div>
     <h3>4.5 Bertanya kepada Kak Nala</h3>

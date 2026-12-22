@@ -32,11 +32,16 @@ dengan AI Tutor Sokratik **"Kak Nala"** (Google Gemini) yang menuntun lewat pert
 - **Langkah 7 "Wujudkan di Dunia Nyata"** di setiap misi: alat & bahan, cek keselamatan wajib (langkah kerja terkunci sampai semua dicentang), **rencana langkah kerja yang disusun murid bersama Kak Nala** (murid menulis/mengurutkan langkahnya sendiri; Kak Nala meninjau keselamatan, takaran, pengukuran & keadilan uji lalu memberi maks. 4 saran tambah/ubah/hapus beralasan yang bisa diterima/diabaikan satu per satu; ada peninjau lokal bila AI mati), takaran praktis dihitung dari uji terbaik di simulasi, tabel data uji nyata + foto (dikompres, localStorage), selisih otomatis terhadap prediksi simulasi, tombol "Ada masalah?" ke Kak Nala (keselamatan didahulukan). Data di `NYATA` (js/data.js).
 - **Laboratorium maya** (Canvas 2D) + tabel data + grafik pilih-sumbu + **detektor uji adil**
   (menandai uji yang mengubah >1 variabel) + kolom **prediksi sebelum menguji**.
-- **Tampilan 3D laboratorium (Des 2026)** — baru untuk **Misi 27**; misi lain tetap 2D. Mesin gambarnya `js/tiga.js` (WebGL2 buatan
-  sendiri, tanpa pustaka luar, jadi tetap bisa dipakai luring); adegannya di `js/sim-3d.js` sebagai `SIM[id].tiga = { batas, kamera, atas, bawah, adegan, hias, titik }`.
+- **Tampilan 3D laboratorium (Des 2026)** — **Misi 25 dan 27**; misi lain tetap 2D. Mesin gambarnya `js/tiga.js` (WebGL2 buatan
+  sendiri, tanpa pustaka luar, jadi tetap bisa dipakai luring); adegannya di `js/sim-3d.js` sebagai `SIM[id].tiga = { batas, kamera, atas, bawah, lama, adegan, hias, titik }`.
   Rumus tetap satu di `hitung()`; 3D hanya mengganti gambarnya. Murid bisa memilih 3D/2D (tersimpan di perangkat). Bila WebGL2 tidak ada atau
   terputus, lab otomatis kembali ke 2D; bila perangkat lambat, resolusi lalu bayangan diturunkan sendiri. Presentasi tetap memakai gambar 2D.
+  Misi 25: maket bergulir mengikuti troli (40 m diperpendek), kedalaman terbenam sebanding dengan ukuran troli, dan animasi berjalan
+  ± 10× waktu tempuh hasil hitungan. Panah gaya hanya tampil saat mulai/diam, karena pada laju tetap resultannya bukan lagi 120 N − gesek.
   Untuk menambah misi 3D: tulis `adegan(g, v, h, p, waktu)` lalu pasang ke `SIM[id].tiga`; tombol 3D muncul sendiri.
+- **Hasil disembunyikan sebelum diuji (Des 2026)** — di semua misi, gambar lab dengan p = 0 (sebelum tombol Uji ditekan, atau setelah pilihan diubah)
+  tidak menampilkan hasil: angkanya ditulis "?" lewat `nilaiUji(p, nilai)` (js/sim.js) dan bilahnya kosong lewat `bilahHasil(...)` (js/sim-2.js).
+  Petunjuk berupa gambar (panjang panah, jumlah gelembung, warna batang jembatan, skala layar) juga memakai bentuk netral. Saat menambah misi, ikuti aturan yang sama.
 - **Lembar kerja** tiap langkah, dinilai AI dengan rubrik 1–4 pada 6 indikator Facione
   (Interpretasi, Analisis, Inferensi, Evaluasi, Eksplanasi, Regulasi Diri).
 - **Uji Nalar** — 38 soal literasi sains/berpikir kritis + pembahasan + diskusi dengan Kak Nala. Aturan menulis soal: kunci tetap opsi[0] (diacak saat tampil), keempat pilihan dibuat sepanjang setara (rasio terpanjang/terpendek ≤ 1,3) dan kunci tidak boleh selalu terpanjang/terpendek; pengecoh berupa miskonsepsi masuk akal dengan alasan, pola kalimat sama (mis. semua "Tepat: …/Kurang tepat: …"), kata hati-hati dan kata mutlak tersebar di kunci maupun pengecoh.

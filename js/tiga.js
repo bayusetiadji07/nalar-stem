@@ -242,12 +242,13 @@ const Tiga = (() => {
       const u = ukur(b); pas = { d: b, gx: -(u[0] + u[1]) / 2, gy: yT - (u[2] + u[3]) / 2 };
     };
     const rasioPiksel = () => { const r = window.devicePixelRatio || 1; return [Math.min(r, 2), Math.min(r, 1.25), 1, 1][mutu]; };
+    // matriks pandang dihitung terpisah agar titik() sudah benar sebelum bingkai pertama dilukis
+    const arahkan = () => { const mata = mataDi(kini, pas.d / kini.zum); VP = kali(lensa(SUDUT, W / H, 1, 200, pas.gx, pas.gy), pandang(mata, tengah)); return mata; };
     const lukis = () => {
       if (!hidup || !W) return;
       const r = rasioPiksel(), lw = Math.round(W * r), lh = Math.round(H * r);
       if (cv.width !== lw || cv.height !== lh) { cv.width = lw; cv.height = lh; }
-      const d = pas.d / kini.zum, mata = mataDi(kini, d);
-      VP = kali(lensa(SUDUT, W / H, 1, 200, pas.gx, pas.gy), pandang(mata, tengah));
+      const mata = arahkan();
       g.mulai(); opsi.adegan(g, waktu);
       const daftar = Object.keys(g.isi).filter(k => g.isi[k].n);
       daftar.forEach(k => { const w = wadah[k] || siapkanWadah(k); gl.bindBuffer(gl.ARRAY_BUFFER, w.b); gl.bufferData(gl.ARRAY_BUFFER, g.isi[k].data.subarray(0, g.isi[k].n * LANGKAH), gl.DYNAMIC_DRAW); });
@@ -271,7 +272,7 @@ const Tiga = (() => {
       gl.bindVertexArray(null);
     };
     const bergerak = () => Math.abs(tuju.putar - kini.putar) + Math.abs(tuju.tunduk - kini.tunduk) + Math.abs(tuju.zum - kini.zum) > 0.002;
-    const kejar = () => { if (!bergerak()) return; ['putar', 'tunduk', 'zum'].forEach(k => { kini[k] += (tuju[k] - kini[k]) * (diam ? 1 : 0.28); }); if (!bergerak()) Object.assign(kini, tuju); if (opsi.saatGerak) opsi.saatGerak(); };
+    const kejar = () => { if (!bergerak()) return; ['putar', 'tunduk', 'zum'].forEach(k => { kini[k] += (tuju[k] - kini[k]) * (diam ? 1 : 0.28); }); if (!bergerak()) Object.assign(kini, tuju); if (W) arahkan(); if (opsi.saatGerak) opsi.saatGerak(); };
     // Saat santai cukup ± 30 gambar per detik (hemat baterai); saat menguji atau diputar secepat layar.
     // HP yang tersendat otomatis diturunkan mutunya: resolusi → bayangan → berhenti bergerak saat santai.
     const putar = n => {
@@ -289,7 +290,7 @@ const Tiga = (() => {
     raf = requestAnimationFrame(putar);
 
     return {
-      ukuran(w, h) { if (w === W && h === H) return; W = w; H = h; cv.style.width = w + 'px'; cv.style.height = h + 'px'; hitungPas(); },
+      ukuran(w, h) { if (w === W && h === H) return; W = w; H = h; cv.style.width = w + 'px'; cv.style.height = h + 'px'; hitungPas(); arahkan(); },
       lukis, get mutu() { return mutu; },
       set cepat(x) { cepat = x; },
       // posisi titik 3D di layar (px kanvas)

@@ -4,7 +4,8 @@
      tiga: {
        batas {min, max}, kamera {putar, tunduk}, atas, bawah   → pembingkaian (lihat js/tiga.js)
        adegan(g, v, h, p, waktu)   → menyusun benda 3D
-       hias(ctx, W, H, v, h, p)    → tulisan & bilah angka 2D di atas gambar 3D
+       hias(ctx, W, H, v, h, p, titik) → tulisan & bilah angka 2D di atas gambar 3D; titik(x, y, z) → [px, py]
+       lama(h) → lama animasi uji dalam milidetik (bila kosong: 2400)
        titik(v) → { idVariabel: [x, y, z, teks] }   → label saat variabel itu diubah
      }
    Misi tanpa `tiga` tetap memakai gambar 2D. Rumus (hitung/kriteria) tidak diduplikasi di sini.
@@ -189,4 +190,257 @@ SIM.aksiiklim.tiga = {
     lindung: v.lindung === 'resapan' ? [1.6, 0.1, 7, 'Sumur resapan + saluran'] : [-5.6, 0.9, 3.4, LINDUNG_AKSI[v.lindung].nama],
     tandon: [-2.45, 0.6 + 0.24 * v.tandon, -1.6, `Tandon ${v.tandon} m³`], kelola: [-0.9, 3.1, 1, KELOLA_AKSI[v.kelola].nama]
   })
+};
+
+/* ---------- Benda pantai & alat bantu bentuk (dipakai mulai Misi 25) ---------- */
+// batang lurus dari titik a ke titik b: tali, tiang miring, lengan, kaki
+function batang3D(g, a, b, tebal, warna, o = {}) {
+  const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]], p = Math.hypot(...d) || 1e-6;
+  g.silinder(a[0], a[1], a[2], tebal, p, tebal, warna, { ...o, rz: -Math.asin(jepit(d[0] / p, -1, 1)), rx: Math.atan2(d[2], d[1]) });
+}
+// panah gaya mendatar; arah 1 = ke kanan, −1 = ke kiri
+function panah3D(g, x, y, z, panjang, arah, warna, alpha = 1) {
+  const q = panjang - 0.42, o = { rz: -arah * Math.PI / 2, sifat: 1, alpha };
+  if (q > 0) g.silinder(x, y, z, 0.17, q, 0.17, warna, o);
+  g.kerucut(x + arah * Math.max(0, q), y, z, 0.46, Math.min(0.42, panjang), 0.46, warna, o);
+}
+function kelapa3D(g, x, z, s, waktu) {
+  g.grup(x, 0, z, 0, s, () => {
+    const T = Array.from({ length: 7 }, (_, k) => [0.75 * Math.pow(k / 6, 1.8), k * 0.55, 0]);
+    for (let k = 0; k < 6; k++) batang3D(g, T[k], T[k + 1], 0.27 - k * 0.022, k % 2 ? '#9b7653' : '#8a6645');
+    const [cx, cy] = T[6], ayun = Math.sin(waktu * 1.3 + z) * 0.05;
+    for (let k = 0; k < 8; k++) g.grup(cx, cy + 0.05, 0, k * 0.785 + 0.2, 1, () => {
+      const w = k % 2 ? '#3f9a45' : '#2f8339';
+      g.kotak(0.45, 0.08, 0, 0.95, 0.05, 0.3, w, { rz: 0.16 + ayun }); g.kotak(1.15, -0.02, 0, 0.75, 0.05, 0.24, w, { rz: -0.55 + ayun });
+    });
+    [[0.16, 0.12], [-0.14, 0.14], [0, -0.18]].forEach(([a, b]) => g.bola(cx + a, cy - 0.14, b, 0.26, 0.28, 0.26, '#7a8f3a'));
+  });
+}
+function perahu3D(g, x, y, z, ry, s) { // jukung bercadik
+  g.grup(x, y, z, ry, s, () => {
+    g.kotak(0, 0, 0, 2.5, 0.42, 0.72, '#1d6fb8'); g.kotak(0, 0.42, 0, 2.6, 0.09, 0.84, '#f8fafc'); g.kotak(0, 0.43, 0, 2.3, 0.1, 0.56, '#6b4423');
+    [-1, 1].forEach(k => { g.kotak(k * 1.5, 0.16, 0, 0.95, 0.34, 0.56, '#1d6fb8', { rz: k * 0.42 }); g.kotak(k * 1.42, 0.5, 0, 0.9, 0.08, 0.6, '#facc15', { rz: k * 0.42 }); });
+    [-0.75, 0.75].forEach(k => g.silinder(k, 0.56, -1.15, 0.08, 2.3, 0.08, '#d6b36a', { rx: Math.PI / 2 }));
+    [-1.15, 1.15].forEach(k => g.silinder(1.5, 0.3, k, 0.13, 3, 0.13, '#e3c787', { rz: Math.PI / 2 }));
+    g.kotak(0.4, 0.5, 0, 0.6, 0.3, 0.42, '#f1f5f9'); g.gumpal(-0.45, 0.58, 0, 0.8, 0.3, 0.5, '#3b9c8f');
+  });
+}
+function ikan3D(g, x, y, z, ry, s, warna) {
+  g.grup(x, y, z, ry, s, () => { g.bola(0, 0, 0, 0.62, 0.2, 0.24, warna, { sifat: 3 }); [-1, 1].forEach(k => g.kotak(-0.37, -0.015, k * 0.05, 0.22, 0.03, 0.09, '#8198ae', { ry: k * 0.55 })); });
+}
+/* Murid menarik ke arah +x sambil memegang gagang tali di belakangnya.
+   condong = kemiringan badan (radian), kaki = [[maju, angkat], [maju, angkat]], tangan = [x, y] gagang */
+function penarik3D(g, x, y, z, condong, kaki, tangan) {
+  const kulit = '#c98d5b', putih = '#f8fafc', biru = '#1e3a8a', s = Math.sin(condong), c = Math.cos(condong), pX = x + condong * 0.35, pY = y + 2.1 - condong * 0.42;
+  kaki.forEach(([maju, angkat], k) => {
+    const zK = z + (k ? 0.21 : -0.21), F = [x + maju, y + 0.14 + angkat, zK], P = [pX, pY, zK], dx = F[0] - P[0], dy = F[1] - P[1], d = Math.min(1.98, Math.hypot(dx, dy)), t = Math.sqrt(Math.max(0, 1 - d * d / 4));
+    const L = [(P[0] + F[0]) / 2 - dy / d * t, (P[1] + F[1]) / 2 + dx / d * t, zK]; // lutut menekuk ke depan
+    batang3D(g, P, L, 0.34, biru); batang3D(g, L, F, 0.27, biru); g.bola(...L, 0.32, 0.32, 0.32, biru); g.kotak(F[0] + 0.1, F[1] - 0.14, zK, 0.48, 0.17, 0.24, '#1f2937');
+  });
+  g.kotak(pX, pY - 0.12, z, 0.46, 0.3, 0.76, biru, { rz: -condong }); g.kotak(pX + s * 0.14, pY + c * 0.14, z, 0.48, 1.12, 0.82, putih, { rz: -condong });
+  const bX = pX + s * 1.14, bY = pY + c * 1.14;
+  [-1, 1].forEach(k => { // lengan: baju pendek lalu kulit sampai gagang
+    const B = [bX, bY, z + k * 0.47], A = [tangan[0], tangan[1], z + k * 0.24], M = B.map((q, i) => lerp(q, A[i], 0.4));
+    g.bola(...B, 0.32, 0.32, 0.32, putih); batang3D(g, B, M, 0.3, putih); batang3D(g, M, A, 0.17, kulit); g.bola(...A, 0.22, 0.22, 0.22, kulit);
+  });
+  const kX = bX + s * 0.5 + 0.05, kY = bY + c * 0.5;
+  batang3D(g, [bX, bY - 0.05, z], [kX, kY, z], 0.24, kulit); g.bola(kX, kY, z, 0.68, 0.74, 0.66, kulit); g.bola(kX - 0.05, kY + 0.05, z, 0.72, 0.7, 0.72, '#1f2937', { rz: 0.2 }); g.bola(kX + 0.1, kY - 0.06, z, 0.58, 0.6, 0.58, kulit);
+  g.bola(kX - 0.02, kY + 0.2, z, 0.76, 0.5, 0.76, '#1d4ed8'); g.kotak(kX + 0.42, kY + 0.17, z, 0.42, 0.06, 0.56, '#1d4ed8', { rz: -0.12 });
+}
+
+/* ---------------------------------------------------------
+   TROLI IKAN DI PASIR — potongan pantai yang bergulir mengikuti troli.
+   Bidang potong (z = ZP) melewati tengah roda depan, sehingga bagian yang terbenam terlihat.
+   Troli, roda, dan kedalaman terbenam sebanding: 1 cm = 0,035 satuan. Jarak 40 m diperpendek menjadi 36 satuan.
+   --------------------------------------------------------- */
+const CM_TROLI = 0.035, LINTAS_3D = 36, ZP_TROLI = 1.5, KIRI_TROLI = -5.8, KANAN_TROLI = 6;
+// gerak sebenarnya menurut hitungTroli(): dipercepat dulu, lalu laju tetap
+function gerakTroli(h, p) {
+  if (!h._bergerak) return { s: 0, t: 0, dipercepat: false, D: 0 };
+  const t1 = h._v / h._a, s1 = h._v * t1 / 2, t = p * h.waktu;
+  const s = p >= 1 ? JARAK_TROLI : Math.min(JARAK_TROLI, t < t1 ? h._a * t * t / 2 : s1 + h._v * (t - t1));
+  return { s, t, dipercepat: t < t1, D: s / JARAK_TROLI * LINTAS_3D };
+}
+// letak tumpuan: sumbu z troli, jari-jari, jalur di pasir, dan tinggi alas bak
+function bentukTroli(v) {
+  const w = LEBAR_TROLI[v.lebar].w * CM_TROLI, n = +v.jumlah, X = -1.9;
+  if (v.tumpu === 'seret') { const z = ZP_TROLI - 0.6; return { X, z, w, r: 0, alas: 0.13, jalur: [-0.6, -0.2, 0.2, 0.6].map(d => ({ z: z + d, w, papan: true })) }; }
+  if (v.tumpu === 'rol') { const r = v.lebar === 'lebar' ? 0.32 : 0.25, z = ZP_TROLI - 0.68; return { X, z, w, r, alas: 2 * r + 0.04, jalur: [{ z, w: 1.6, sumbu: Array.from({ length: n }, (_, k) => X - 0.9 + 1.8 * k / (n - 1)) }] }; }
+  const g = 0.77 + w / 2, z = ZP_TROLI - g, tepi = n === 2 ? [X] : n === 3 ? [X - 0.72] : [X - 0.72, X + 0.72];
+  return { X, z, w, r: 0.46, alas: 0.6, jalur: [{ z: z - g, w, sumbu: tepi }, ...(n === 3 ? [{ z, w, sumbu: [X + 0.78] }] : []), { z: z + g, w, sumbu: tepi }] };
+}
+const TONGGAK_TROLI = [0, 10, 20, 30, 40];
+
+function adeganTroli(g, v, h, p, waktu) {
+  const B = bentukTroli(v), { D } = gerakTroli(h, p), jalan = p > 0 && p < 1, maju = jalan && h._bergerak, tahan = jalan && !h._bergerak;
+  // sebelum diuji (p = 0) roda belum terbenam dan panah gesek belum berukuran, supaya hasilnya tidak bocor
+  const benam = h.terbenam * CM_TROLI * jepit(p / 0.06, 0, 1), XL = KIRI_TROLI, XR = KANAN_TROLI, xs = Math.max(XL, -4.4 - D), xr = LINTAS_3D - 0.35 - D, paving = v.lintas === 'paving';
+  const [atas, sisi] = { gembur: ['#e4c98f', '#d9b877'], basah: ['#bd9a69', '#a88453'], paving: ['#e4c98f', '#d9b877'] }[v.lintas];
+  const alurGelap = v.lintas === 'basah' ? '#7d5f38' : '#a47f45';
+  // benda di dunia yang ikut bergulir: hanya yang berada di dalam potongan maket, mengecil di tepinya
+  const taruh = (xw, isi) => { const x = xw - D, s = jepit(Math.min(x - XL, XR - x) / 0.6, 0, 1); if (s > 0.02) isi(x, s); };
+  const balok = (a, b, y, t, z, d, warna, o) => { a = Math.max(a, XL); b = Math.min(b, XR); if (b > a) g.kotak((a + b) / 2, y, z, b - a, t, d, warna, o); };
+
+  /* tanah: dua lapis bawah, lalu pasir atas yang dibelah menurut jalur tumpuan */
+  balok(XL, XR, -1.4, 0.38, -1.2, 5.4, '#85653f'); balok(XL, XR, -1.02, 0.4, -1.2, 5.4, '#bb935b');
+  for (let k = 0; k < 16; k++) taruh(k * 2.9 - 5 + acak3D(k), (x, s) => g.gumpal(x, -1.2 + acak3D(k + 30) * 0.45, ZP_TROLI - 0.02, 0.26 * s, 0.17 * s, 0.14 * s, k % 2 ? '#efe3c8' : '#a8a29e'));
+  const jalurPasir = (zA, zB, alur) => { // alur: [[x0, x1], …] = bagian yang sudah tertekan sedalam `benam`
+    const z = (zA + zB) / 2, d = zB - zA, batas = Math.min(XR, xr), keras = paving && zB > B.z - 1.3; if (d < 0.005) return;
+    const lapis = (a, b, y) => {
+      a = Math.max(a, xs); b = Math.min(b, batas); if (b <= a) return;
+      if (keras) { balok(a, b, -0.62, 0.48, z, d, sisi); balok(a, b, -0.14, 0.14 + y, z, d, '#bfc6cf'); } else { balok(a, b, -0.62, 0.62 + Math.min(y, -0.2), z, d, sisi); balok(a, b, -0.2, 0.2 + y, z, d, atas); } // alur dalam memotong sampai lapisan bawah
+    };
+    let x = xs; alur.forEach(([a, b]) => { a = Math.max(a, x); if (b <= a) return; lapis(x, a, 0); lapis(a, b, -benam); x = b;
+      if (benam > 0.02 && !keras) { // dasar dan dinding alur dibuat lebih gelap agar kedalamannya terbaca
+        balok(Math.max(a, xs), Math.min(b, batas), -benam, 0.01, z, d, alurGelap);
+        if (zB >= ZP_TROLI) balok(Math.max(a, xs), Math.min(b, batas), -benam, benam, zA + 0.005, 0.01, alurGelap);
+      }
+    }); lapis(x, batas, 0);
+  };
+  const setTali = B.r ? Math.sqrt(Math.max(0, B.r * B.r - Math.pow(Math.max(0, B.r - benam), 2))) : 0;
+  const zA0 = -3.9; let zK = zA0; const potong = paving ? [B.z - 1.3] : [];
+  const isiCelah = (a, b) => { const q = potong.filter(c => c > a && c < b); [a, ...q].forEach((c, i, l) => jalurPasir(c, l[i + 1] === undefined ? b : l[i + 1], [])); };
+  B.jalur.forEach(J => {
+    const w2 = J.papan ? J.w / 2 : Math.max(0.13, J.w / 2), a = J.z - w2, b = Math.min(ZP_TROLI, J.z + w2); isiCelah(zK, a);
+    jalurPasir(a, b, J.papan ? [[B.X - 1.3 - D, B.X + 1.3]] : J.sumbu.map(x => [x - D - setTali, x + setTali * 0.35])); zK = b;
+  });
+  isiCelah(zK, ZP_TROLI);
+  if (paving) {
+    const dari = B.z - 1.3, pjg = ZP_TROLI - dari;
+    for (let k = 0; k < 52; k++) taruh(k * 0.92 - 4.2, x => { if (x > xs && x < xr) g.kotak(x, 0, dari + pjg / 2, 0.035, 0.008, pjg, '#7f8a98'); });
+    for (let k = 1; k < 5; k++) balok(xs, Math.min(XR, xr), 0, 0.008, dari + pjg * k / 5, 0.035, '#7f8a98');
+  }
+  // garis batas terbenam 3 cm pada bidang potong
+  balok(xs, Math.min(XR, xr), -3 * CM_TROLI - 0.014, 0.028, ZP_TROLI + 0.012, 0.012, '#dc2626', { sifat: 1 });
+  /* laut di sisi awal */
+  if (xs > XL) {
+    for (let k = 1; k < 4; k++) balok(xs - k * 0.3, xs - (k - 1) * 0.3, -0.62, 0.6 - k * 0.15, -1.2, 5.4, '#d9bd85');
+    const muka = -0.13 + Math.sin(waktu * 0.9) * 0.03;
+    g.kotak((XL + xs) / 2, -0.62, -1.2, xs - XL, 0.62 + muka, 5.38, '#1887c2', { alpha: 0.72 }); g.air((XL + xs) / 2, muka, -1.2, xs - XL, 5.4, '#2a9fd6', 0.7);
+  }
+  taruh(-3.5, (x, s) => perahu3D(g, x, -0.12, -2.55, 0.16, 0.95 * s));
+  /* jalan dan bak mobil pengepul di sisi akhir */
+  if (xr < XR) {
+    balok(xr, XR, -0.62, 0.42, -1.2, 5.4, sisi); balok(xr, XR, -0.2, 0.25, -1.2, 5.4, '#667080'); balok(xr, xr + 0.16, 0.05, 0.03, -1.2, 5.4, '#e5e7eb');
+    const m = LINTAS_3D + 3.3 - D, b = m + 9;
+    balok(m, b, 1.1, 0.16, -2.3, 2.5, '#1e40af'); balok(m, b, 1.26, 0.75, -3.5, 0.1, '#2563eb'); balok(m, b, 1.26, 0.75, -1.1, 0.1, '#2563eb'); balok(m - 0.08, m, 0.45, 0.7, -2.3, 2.5, '#2563eb'); balok(m + 0.35, b, 0.62, 0.48, -2.3, 2.1, '#1f2937');
+    [-3.3, -1.3].forEach(z => balok(m - 0.03, m + 0.06, 1.0, 0.2, z, 0.3, '#ef4444', { sifat: 1 }));
+    balok(m + 0.5, m + 1.7, 1.26, 0.62, -2.7, 1.1, '#f8fafc'); balok(m + 0.5, m + 1.7, 1.88, 0.1, -2.7, 1.16, '#e2e8f0');
+    taruh(LINTAS_3D + 4.95, (x, s) => { [-3.45, -1.45].forEach(z => g.silinder(x, 0.65, z, 1.2 * s, 0.36, 1.2 * s, '#111827', { rx: Math.PI / 2 })); g.silinder(x, 0.65, -1.1, 0.6 * s, 0.03, 0.6 * s, '#cbd5e1', { rx: Math.PI / 2 }); });
+    taruh(LINTAS_3D + 1.5, (x, s) => { g.kotak(x, 0.05, -2.7, 1.1 * s, 0.62 * s, 0.8 * s, '#f8fafc'); g.kotak(x, 0.05 + 0.62 * s, -2.7, 1.16 * s, 0.1, 0.86 * s, '#dbe4ee'); });
+  }
+
+  /* pemandangan pantai */
+  for (let k = 0; k < 5; k++) taruh(1.6 + k * 7.4, (x, s) => kelapa3D(g, x, -3 + acak3D(k) * 0.5, s * (0.88 + acak3D(k + 4) * 0.2), waktu));
+  [[5.3, 0], [19.8, 1], [27.6, 0]].forEach(([xw, jenis]) => taruh(xw, (x, s) => {
+    if (jenis) { [-1, 1].forEach(a => [-1, 1].forEach(b => g.silinder(x + a * 0.95 * s, 0, -2.75 + b * 0.6 * s, 0.1, 1.9 * s, 0.1, '#8a5a32'))); g.atap(x, 1.85 * s, -2.75, 2.5 * s, 0.75 * s, 1.75 * s, '#b98a4b'); g.kotak(x, 0.45 * s, -2.75, 1.9 * s, 0.1, 1.15 * s, '#a16a3a'); }
+    else { [-0.9, 0.9].forEach(a => g.silinder(x + a * s, 0, -2.7, 0.09, 1.45 * s, 0.09, '#8a5a32')); g.kotak(x, 1.35 * s, -2.7, 2 * s, 0.07, 0.07, '#8a5a32'); for (let i = 0; i < 9; i++) g.kotak(x + (i - 4) * 0.21 * s, 0.35 * s, -2.7, 0.025, 1 * s, 0.025, '#2f9e8f'); for (let i = 0; i < 5; i++) g.kotak(x, (0.45 + i * 0.2) * s, -2.7, 1.7 * s, 0.025, 0.025, '#2f9e8f'); }
+  }));
+  for (let k = 0; k < 26; k++) taruh(-3.6 + k * 1.52, (x, s) => {
+    const z = -3.6 + acak3D(k + 11) * (paving ? 2.2 : 2.6), u = s * (0.7 + acak3D(k) * 0.6); if (x > xr - 0.4) return;
+    if (k % 4 === 0) [0, 1, 2].forEach(i => g.gumpal(x + (i - 1) * 0.26 * u, 0.06, z + (i % 2) * 0.16, 0.42 * u, 0.24 * u, 0.4 * u, i % 2 ? '#5aa845' : '#3f8f3a'));
+    else if (k % 4 === 2) g.gumpal(x, 0.04, z, 0.4 * u, 0.26 * u, 0.32 * u, '#a8a29e'); else g.bola(x, 0.03, z, 0.17 * u, 0.12 * u, 0.15 * u, k % 3 ? '#fff7ed' : '#fda4af');
+    if (v.lintas === 'basah' && k % 3 === 0) g.silinder(x + 0.4, 0.004, -0.9 + acak3D(k + 60) * 0.8, 0.9 * s, 0.012, 0.5 * s, '#8fb7cc', { sifat: 3 });
+  });
+  // tonggak jarak tiap 10 m; garis mulai dan garis akhir di lintasan
+  const zT = B.z - 1.5;
+  TONGGAK_TROLI.forEach(m => taruh(m / 40 * LINTAS_3D - 0.55, (x, s) => {
+    for (let i = 0; i < 4; i++) g.silinder(x, i * 0.34 * s, zT, 0.12, 0.34 * s, 0.12, i % 2 ? '#ffffff' : '#dc2626');
+    g.kotak(x, 0.004, (zT + ZP_TROLI) / 2, 0.07, 0.012, ZP_TROLI - zT, m % 40 ? '#fef3c7' : '#ffffff');
+  }));
+  if (!paving) for (let k = 3; k < 50; k++) { const xw = k * 0.72, x = xw - D; if (x < 2.1 && x > -0.4 && x < xr) g.silinder(x, 0.003, B.z + (k % 2 ? 0.2 : -0.2), 0.3, 0.01, 0.15, sisi); }
+
+  /* troli */
+  const goyang = maju ? Math.sin(waktu * 31) * 0.012 * (1 + h.terbenam * 0.3) : tahan ? Math.sin(waktu * 23) * 0.012 : 0;
+  const X = B.X + (tahan ? Math.sin(waktu * 9) * 0.02 : 0), Y = B.alas - benam + goyang, putar = B.r ? -D / B.r : 0, sudut = Math.PI / 2;
+  B.jalur.forEach(J => {
+    if (J.papan) { g.kotak(X, -benam, J.z, 2.6, 0.14, J.w, v.lebar === 'lebar' ? '#1f2937' : '#7c4a21'); return; }
+    J.sumbu.forEach(x => {
+      const y = B.r - benam, z0 = J.z - J.w / 2;
+      if (v.tumpu === 'rol') {
+        g.silinder(x, y, z0, 0.5, J.w, 0.5, '#d2ac55', { rx: sudut }); [0.14, 0.5, 0.86].forEach(f => g.silinder(x, y, z0 + J.w * f - 0.02, 0.54, 0.05, 0.54, '#a57c2e', { rx: sudut }));
+        if (v.lebar === 'lebar') [0.04, 0.38, 0.72].forEach(f => g.silinder(x, y, z0 + J.w * f, 2 * B.r, J.w * 0.24, 2 * B.r, '#1f2937', { rx: sudut }));
+        [0, 1].forEach(i => { const a = putar + i * sudut; g.kotak(x + Math.sin(a) * 0.21, y - Math.cos(a) * 0.21, J.z, 0.07, 0.42, J.w + 0.05, '#6b4a1c', { rz: a }); });
+      } else {
+        g.silinder(x, y, z0, 2 * B.r, J.w, 2 * B.r, '#15191f', { rx: sudut }); g.silinder(x, y, z0 - 0.015, 1.3 * B.r, J.w + 0.03, 1.3 * B.r, '#dfe5ec', { rx: sudut });
+        for (let i = 0; i < 3; i++) { const a = putar + i * Math.PI / 3; g.kotak(x + Math.sin(a) * 0.29, y - Math.cos(a) * 0.29, J.z, 0.06, 0.58, J.w + 0.07, '#64748b', { rz: a }); }
+        if (v.lebar === 'lebar') for (let i = 0; i < 12; i++) { const a = putar + i * Math.PI / 6; g.kotak(x - Math.sin(a) * 0.44, y + Math.cos(a) * 0.44, J.z, 0.1, 0.045, J.w, '#3b434e', { rz: a }); }
+        const minyak = v.poros === 'lumas'; g.silinder(x, y, z0 - 0.07, 0.2, J.w + 0.14, 0.2, minyak ? '#facc15' : '#475569', { rx: sudut, sifat: minyak ? 3 : 0 });
+        if (minyak) { const f = (waktu * 0.5 + x) % 1; if (y - 0.1 - f * 0.3 > 0) g.bola(x, y - 0.1 - f * 0.3, J.z + J.w / 2 + 0.09, 0.07, 0.1, 0.07, '#facc15', { sifat: 3 }); }
+      }
+      // gundukan pasir yang didorong di depan tumpuan
+      if (benam > 0.03 && !paving) for (let i = 0; i < (v.tumpu === 'rol' ? 5 : 1); i++) g.gumpal(x + setTali + 0.05, 0, v.tumpu === 'rol' ? J.z + (i - 2) * 0.33 : J.z - 0.02, 0.3 + benam * 0.9, 0.08 + benam * 0.8, v.tumpu === 'rol' ? 0.42 : J.w * 1.2 + 0.24, atas);
+    });
+    if (v.tumpu === 'roda') J.sumbu.forEach(x => { if (J.z > B.z) g.silinder(x, B.r - benam, 2 * B.z - J.z, 0.1, 2 * (J.z - B.z), 0.1, '#64748b', { rx: sudut }); else if (J.z === B.z) g.kotak(x, B.r - benam, B.z, 0.12, 0.2, J.w + 0.3, '#64748b'); });
+  });
+  if (v.tumpu === 'seret' && !paving) for (let i = 0; i < 6; i++) g.gumpal(X + 1.42, 0, B.z - 0.68 + i * 0.27, 0.5, 0.34 + acak3D(i) * 0.2, 0.36, sisi);
+  if (v.tumpu === 'rol') [-1, 1].forEach(k => g.kotak(X, B.r - benam - 0.06, B.z + k * 0.6, 2.3, 0.14, 0.08, '#8a5a32'));
+  g.kotak(X, Y, B.z, 2.5, 0.1, 1.44, '#a16a3a');
+  const biru = '#2b7de0', tb = 0.52, y0 = Y + 0.1;
+  [-1, 1].forEach(k => { g.kotak(X, y0, B.z + k * 0.67, 2.45, tb, 0.07, biru); g.kotak(X + k * 1.19, y0, B.z, 0.07, tb, 1.3, biru); g.kotak(X, y0 + tb - 0.02, B.z + k * 0.67, 2.52, 0.08, 0.13, '#1d5fb4'); g.kotak(X + k * 1.19, y0 + tb - 0.02, B.z, 0.13, 0.08, 1.4, '#1d5fb4'); });
+  for (let k = 0; k < 7; k++) g.kotak(X - 0.99 + k * 0.33, y0 + 0.1, B.z + 0.71, 0.1, 0.3, 0.02, '#1d5fb4');
+  // muatan: satu ikan mewakili 2,5 kg, di atas es
+  const isi = +v.muatan, es = y0 + 0.1 + 0.3 * isi / 40, nIkan = Math.round(isi / 2.5); g.kotak(X, y0, B.z, 2.34, es - y0, 1.28, '#e8f5fb');
+  for (let k = 0; k < 14; k++) g.kotak(X - 1.05 + acak3D(k) * 2.1, es - 0.02, B.z - 0.55 + acak3D(k + 20) * 1.1, 0.15, 0.1, 0.15, '#ffffff', { ry: k });
+  for (let k = 0; k < nIkan; k++) { const l = Math.floor(k / 9), i = k % 9; ikan3D(g, X - 0.72 + (i % 3) * 0.72 + (acak3D(k) - 0.5) * 0.14 + l * 0.12, es + 0.12 + l * 0.17, B.z - 0.4 + Math.floor(i / 3) * 0.4, (acak3D(k + 7) - 0.5) * 0.7 + (k % 2 ? Math.PI : 0), 1.12, ['#8fa9c4', '#b7c6d6', '#7f9cb0'][k % 3]); }
+
+  /* murid penarik */
+  const kakiJalan = f => [0.6 * Math.cos(f), Math.max(0, -Math.sin(f)) * 0.3], f = D * 1.95, yK = x => (x > xr ? 0.05 : 0), selip = (waktu * 1.6) % 1;
+  const condong = maju ? 0.24 : tahan ? 0.58 : 0.1, xO = 2.4 + (tahan ? 0.35 : 0), kaki = maju ? [kakiJalan(f), kakiJalan(f + Math.PI)] : tahan ? [[-0.85 - selip * 0.22, 0], [0.4, 0]] : [[-0.2, 0], [0.24, 0]];
+  const gagang = [xO - (tahan ? 0.75 : 0.85), 1.62 + (maju ? Math.sin(f * 2) * 0.03 : 0)];
+  penarik3D(g, xO, yK(xO), B.z, condong, kaki, gagang);
+  g.silinder(gagang[0], gagang[1], B.z - 0.42, 0.1, 0.84, 0.1, '#8a5a32', { rx: sudut }); batang3D(g, [X + 1.24, y0 + 0.3, B.z], [gagang[0], gagang[1], B.z], 0.065, '#f8e7c0');
+  // butir pasir yang terlempar: dari tumpuan yang berjalan atau kaki yang selip
+  if (!paving && jalan) for (let k = 0; k < 14; k++) { const q = (waktu * 2.2 + acak3D(k)) % 1, u = 0.05 + acak3D(k + 3) * 0.06, x0 = tahan ? xO - 0.95 : B.X - 0.9; g.gumpal(x0 - q * (0.5 + acak3D(k + 5) * 0.8), 0.04 + (0.5 + acak3D(k + 8) * 0.5) * q * (1 - q) * 1.7, B.z + (tahan ? -0.21 : (k % 2 ? 0.75 : -0.75)) + (acak3D(k + 9) - 0.5) * 0.3, u, u, u, sisi); }
+
+  /* gaya: panjang panah sebanding besarnya. Saat laju sudah tetap panah disembunyikan, karena resultannya tidak lagi 120 N − gesek. */
+  const jelas = maju ? jepit(1 - (p - 0.05) / 0.08, 0, 1) : 1;
+  if (jelas > 0.02) {
+    const N = 1.7 / F_TARIK_TROLI, zG = ZP_TROLI + 0.5, yG = -0.85, nyata = p > 0 ? Math.max(0.24, Math.min(h.gesek, F_TARIK_TROLI) * N) : 0.8;
+    panah3D(g, X + 1.35, Y + 1.5, B.z, 1.7, 1, '#16a34a', jelas); panah3D(g, B.X + 1, yG, zG, nyata, -1, '#dc2626', p > 0 ? jelas : 0.45);
+    if (p > 0 && h.gesek > F_TARIK_TROLI) g.silinder(B.X + 1 - nyata, yG, zG, 0.13, Math.min(4.7, h.gesek * N) - nyata, 0.13, '#fca5a5', { rz: sudut, alpha: 0.55, sifat: 1 }); // sisa kemampuan gesekan
+  }
+}
+
+SIM.troli.tiga = {
+  batas: { min: [KIRI_TROLI, -1.4, -3.7], max: [KANAN_TROLI, 3.9, 1.9] }, kamera: { putar: 0.3, tunduk: 0.4 }, atas: 112, bawah: 30,
+  // 10 kali lebih cepat daripada waktu tempuh hasil hitungan, sehingga rancangan yang lambat memang tampak lambat
+  lama: h => (h._bergerak ? jepit(h.waktu * 100, 2400, 7500) : 2800),
+  adegan: adeganTroli,
+  hias(ctx, W, H, v, h, p, titik) {
+    const u = W < 380 ? 9.5 : 10.5, w = W - 32, G = gerakTroli(h, p), B = bentukTroli(v), hijau = '#15803d', merah = '#b91c1c', putih = 'rgba(255,255,255,.88)';
+    const cukup = h.gesek < F_TARIK_TROLI, bilah = (y, nilai, batas, maks, warna, teks, teksBatas, isi = warna) => {
+      label(ctx, teks, 16, y, { ukuran: u, tebal: true, warna }); label(ctx, teksBatas, W - 16, y, { ukuran: 9, rata: 'right', warna: '#334155' });
+      bilahNilai(ctx, 16, y + 9, w, nilai, maks, isi); ctx.fillStyle = '#0f172a'; ctx.fillRect(16 + w * batas / maks - 1, y + 6, 2, 15);
+    };
+    // tulisan yang menempel pada benda 3D
+    const tempel = (t, x, y, z, geser, o) => { const q = titik(x, y, z); if (q) { ctx.font = `700 ${u}px "Plus Jakarta Sans", system-ui, sans-serif`; const l = ctx.measureText(t).width / 2 + 9; label(ctx, t, jepit(q[0], l, W - l), jepit(q[1] + geser, 122, H - 34), { ukuran: u, tebal: true, rata: 'center', ...o }); } };
+    const sudahUji = p > 0, tampilGaya = p <= 0.05 || p >= 1 || !h._bergerak;
+    const depan = titik(0, 0, ZP_TROLI), belakang = titik(0, 0, -3); // tulisan pada bidang potong hanya bila sisi itu menghadap murid
+    if (tampilGaya && LINTAS_3D - G.D > 6 && depan && depan[1] > belakang[1] + 8) tempel('batas terbenam 3 cm', 4.6, -3 * CM_TROLI, ZP_TROLI, 12, { ukuran: 9, warna: merah, latar: 'rgba(255,255,255,.8)' });
+    if (!tampilGaya) TONGGAK_TROLI.forEach(m => { const x = m / 40 * LINTAS_3D - 0.55 - G.D; if (x > KIRI_TROLI + 0.3 && x < KANAN_TROLI - 0.3) tempel(`${m} m`, x, 1.36, B.z - 1.5, -9, { ukuran: 9.5, warna: '#7f1d1d', latar: 'rgba(255,255,255,.8)' }); });
+    if (tampilGaya) {
+      tempel(`F tarik ${F_TARIK_TROLI} N`, B.X + 2.1, B.alas + 1.5, B.z, -16, { warna: hijau, latar: 'rgba(255,255,255,.92)' });
+      tempel(!sudahUji ? 'f gesek ? N' : h._bergerak ? `f gesek ${h.gesek} N` : `f gesek maks ${h.gesek} N`, B.X - 0.3, -0.85, ZP_TROLI + 0.5, 18, { warna: merah, latar: 'rgba(255,255,255,.92)' });
+    }
+    ctx.fillStyle = 'rgba(255,255,255,.93)'; kotakBulat(ctx, 8, 6, W - 16, 78, 9); ctx.fill();
+    if (sudahUji) {
+      bilah(17, h.gesek, F_TARIK_TROLI, 400, cukup ? hijau : merah, `Gaya gesek ${h.gesek} N`, 'batas 120 N');
+      bilah(55, h.terbenam, 3, 12, h.terbenam <= 3 ? '#0369a1' : merah, `Tumpuan terbenam ${fx(h.terbenam)} cm`, 'batas 3 cm');
+    } else { bilah(17, 0, F_TARIK_TROLI, 400, '#334155', 'Gaya gesek ? N', 'batas 120 N', '#e2e8f0'); bilah(55, 0, 3, 12, '#334155', 'Tumpuan terbenam ? cm', 'batas 3 cm', '#e2e8f0'); }
+    const ket = !sudahUji ? AJAK_UJI : !h._bergerak ? 'Resultan 0 N → troli DIAM' : p > 0 && p < 1 && !G.dipercepat ? `Laju tetap ${fx(h.laju, 2)} m/s (GLB)` : p > 0 && p < 1 ? `Resultan ${h.resultan} N → dipercepat` : `Saat mulai: resultan ${h.resultan} N → a ${fx(h.percepatan, 2)} m/s²`;
+    label(ctx, ket, 14, 98, { ukuran: u, tebal: true, warna: !sudahUji ? '#0f766e' : h._bergerak ? '#0f172a' : merah, latar: putih });
+    if (p > 0 && h._bergerak) { const t = `${fx(G.t, 0)} detik · ${fx(G.s, 0)} m`; ctx.font = `700 ${u}px "Plus Jakarta Sans", system-ui, sans-serif`; label(ctx, t, W - 14 - ctx.measureText(t).width / 2, 98, { ukuran: u, tebal: true, rata: 'center', warna: '#0f172a', latar: putih }); }
+    if (p >= 1) akhirTroli(ctx, W, H, v, h);
+    else label(ctx, '1 ikan = 2,5 kg · jarak 40 m diperpendek', W / 2, H - 13, { ukuran: 9.5, rata: 'center', warna: '#334155', latar: putih });
+  },
+  titik: v => {
+    const B = bentukTroli(v), depan = B.jalur[B.jalur.length - 1], xR = depan.papan ? B.X : depan.sumbu[depan.sumbu.length - 1], roda = v.tumpu === 'roda';
+    return {
+      tumpu: [xR, B.r, ZP_TROLI, TUMPU_TROLI[v.tumpu].nama], lebar: [xR, 0.05, ZP_TROLI, `Tumpuan ${LEBAR_TROLI[v.lebar].w} cm`],
+      jumlah: [xR, B.r, ZP_TROLI, v.tumpu === 'seret' ? 'Papan seret tidak memakai roda' : `${v.jumlah} ${roda ? 'roda' : 'rol'}`],
+      poros: [xR, B.r, ZP_TROLI, !roda ? 'Pelumas hanya berpengaruh pada roda' : v.poros === 'lumas' ? 'Poros dilumasi' : 'Poros tanpa pelumas'],
+      muatan: [B.X, B.alas + 0.7, B.z, `Muatan ${v.muatan} kg`], lintas: [2.6, 0, 1.2, LINTAS_TROLI[v.lintas].nama]
+    };
+  }
 };

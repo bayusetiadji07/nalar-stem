@@ -29,6 +29,8 @@ function bilahNilai(ctx, x, y, w, nilai, maks, warna, teks) {
   ctx.fillStyle = warna; kotakBulat(ctx, x, y, Math.max(4, w * jepit(nilai / maks, 0, 1)), 9, 4); ctx.fill();
   if (teks) label(ctx, teks, x, y - 9, { ukuran: 10, tebal: true, warna: '#334155' });
 }
+// bilah untuk nilai hasil: kosong sampai rancangan diuji
+function bilahHasil(ctx, p, x, y, w, nilai, maks, warna, teks) { bilahNilai(ctx, x, y, w, p > 0 ? nilai : 0, maks, p > 0 ? warna : '#e2e8f0', teks); }
 function hasilAkhir(ctx, W, H, teks, ok, kuning) {
   label(ctx, teks, W / 2, H - 13, { rata: 'center', tebal: true, ukuran: 12, warna: '#fff', latar: ok ? '#15803d' : kuning ? '#b45309' : '#b91c1c' });
 }
@@ -154,8 +156,9 @@ function gambarPengering(ctx, W, H, v, h, p) {
   if (h._terbuka) {
     for (let k = 0; k < 4; k++) { const a = p * 12 + k * 1.6, x = cx - 40 + k * 26 + Math.cos(a) * 10, y = cy - 40 + Math.sin(a * 1.3) * 8; if (benda(ctx, 'lalat', x, y, 16, { rot: Math.sin(a) * 0.4 })) continue; ctx.fillStyle = '#111827'; ctx.beginPath(); ctx.arc(x, y, 3, 0, 7); ctx.fill(); ctx.fillStyle = 'rgba(148,163,184,.8)'; ctx.beginPath(); ctx.ellipse(x - 2, y - 3, 3, 1.5, 0.5, 0, 7); ctx.ellipse(x + 2, y - 3, 3, 1.5, -0.5, 0, 7); ctx.fill(); }
   }
-  termometer2(ctx, W - 42, 30, 90, T_LUAR_KERING + (h.suhu - T_LUAR_KERING) * mulus(p), 25, 75, `${fx(h.suhu)} °C`, 60);
-  bilahNilai(ctx, W - 160, 150, 120, h.lembap, 100, h.lembap > 75 ? '#dc2626' : '#0ea5e9', `kelembapan ${h.lembap}%`);
+  const suhuKini = T_LUAR_KERING + (h.suhu - T_LUAR_KERING) * mulus(p);
+  termometer2(ctx, W - 42, 30, 90, suhuKini, 25, 75, `${fx(suhuKini)} °C`, 60);
+  bilahHasil(ctx, p, W - 160, 150, 120, h.lembap, 100, h.lembap > 75 ? '#dc2626' : '#0ea5e9', `kelembapan ${nilaiUji(p, h.lembap)}%`);
   const kadarSekarang = lerp(75, h._kadar, mulus(p));
   bilahNilai(ctx, W - 160, 186, 120, kadarSekarang, 75, kadarSekarang <= 40 ? '#16a34a' : '#f59e0b', `kadar air ${Math.round(kadarSekarang)}%`);
   label(ctx, `hari ke-${Math.min(2, Math.floor(p * 2) + 1)} · ${ALAS_KERING[v.alas].nama} · ${PENUTUP_KERING[v.penutup].nama}`, 12, H - 30, { ukuran: 10, warna: '#334155', latar: 'rgba(255,255,255,.88)' });
@@ -236,7 +239,7 @@ function gambarGaram(ctx, W, H, v, h, p) {
   const px = W * 0.78;
   label(ctx, `hari ke-${fx(h.hari * mulus(p), 1)}`, px, H * 0.62, { ukuran: 12, tebal: true, warna: '#0f172a' });
   bilahNilai(ctx, px, H * 0.62 + 28, W * 0.18, h.garam * kristal, Math.max(3, h.garam), '#64748b', `garam ${fx(h.garam * kristal, 1)} kg`);
-  bilahNilai(ctx, px, H * 0.62 + 64, W * 0.18, h.murni, 100, h.murni >= 94 ? '#16a34a' : '#f59e0b', `kemurnian ${fx(h.murni)}%`);
+  bilahHasil(ctx, p, px, H * 0.62 + 64, W * 0.18, h.murni, 100, h.murni >= 94 ? '#16a34a' : '#f59e0b', `kemurnian ${nilaiUji(p, fx(h.murni))}%`);
   if (p >= 1) hasilAkhir(ctx, W, H, `${fx(h.garam)} kg garam dalam ${fx(h.hari)} hari · kemurnian ${fx(h.murni)}%`, kriteriaGaram(v, h).every(k => k.lulus), h.hari <= 7);
 }
 
@@ -366,17 +369,18 @@ function gambarNyamuk(ctx, W, H, v, h, p) {
   ctx.fillStyle = 'rgba(253,230,138,.85)'; ctx.fillRect(bx - bw / 2 + 4, alas - bt * 0.45, bw - 8, bt * 0.45 - 4);
   ctx.strokeStyle = '#64748b'; ctx.beginPath(); ctx.moveTo(bx - bw / 2 + 2, alas - bt + 8); ctx.lineTo(bx - 8, alas - bt + 46); ctx.lineTo(bx + 8, alas - bt + 46); ctx.lineTo(bx + bw / 2 - 2, alas - bt + 8); ctx.stroke();
   // gelembung CO₂
-  const nG = Math.round(jepit(h.co2, 0, 6) * 2);
+  const mulai = jepit(p / 0.15, 0, 1); // gelembung dan nyamuk baru berdatangan setelah uji dimulai
+  const nG = Math.round(jepit(h.co2, 0, 6) * 2 * mulai);
   for (let k = 0; k < nG; k++) {
     const y = alas - 8 - ((p * 2.5 + k / nG) % 1) * bt * 0.4, x = bx - 20 + (k * 13) % 40;
     ctx.strokeStyle = 'rgba(255,255,255,.95)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x, y, 2 + (k % 3), 0, 7); ctx.stroke();
   }
   // CO₂ menyebar ke luar
-  ctx.fillStyle = `rgba(148,163,184,${0.12 + jepit(h.co2 / 8, 0, 0.3)})`;
+  ctx.fillStyle = `rgba(148,163,184,${0.12 + jepit(h.co2 / 8, 0, 0.3) * mulai})`;
   ctx.beginPath(); ctx.ellipse(bx, alas - bt - 10, 40 + h.co2 * 10 * mulus(p), 22 + h.co2 * 4 * mulus(p), 0, 0, 7); ctx.fill();
   label(ctx, 'CO₂', bx, alas - bt - 12, { rata: 'center', ukuran: 10, tebal: true, warna: '#475569' });
   // nyamuk mendekat sesuai daya tarik
-  const nN = Math.min(12, Math.max(1, Math.round(h.perHari * 1.5)));
+  const nN = Math.min(12, Math.max(1, Math.round(h.perHari * 1.5 * mulai)));
   for (let k = 0; k < nN; k++) {
     const a0 = k * 2.4, jauh = 1 - mulus(jepit(p * 1.3 - k * 0.04, 0, 1)) * (h._mati ? 0.1 : 0.85);
     const x = bx + Math.cos(a0) * 200 * jauh + Math.sin(p * 30 + k) * 4, y = alas - bt - 20 + Math.sin(a0) * 90 * jauh + Math.cos(p * 25 + k) * 4;
@@ -389,10 +393,10 @@ function gambarNyamuk(ctx, W, H, v, h, p) {
   const px = W * 0.66;
   ctx.fillStyle = 'rgba(255,255,255,.88)'; kotakBulat(ctx, px - 10, 12, W * 0.3 + 20, 132, 10); ctx.fill();
   label(ctx, `hari ke-${Math.round(+v.ganti * mulus(p))} dari ${v.ganti}`, px, 30, { ukuran: 12, tebal: true });
-  bilahNilai(ctx, px, 64, W * 0.3, Math.max(0, h.lama - +v.ganti * mulus(p)), Math.max(+v.ganti, h.lama), '#f59e0b', `sisa gula untuk ${fx(Math.max(0, h.lama - +v.ganti * mulus(p)))} hari`);
+  bilahHasil(ctx, p, px, 64, W * 0.3, Math.max(0, h.lama - +v.ganti * mulus(p)), Math.max(+v.ganti, h.lama), '#f59e0b', `sisa gula untuk ${nilaiUji(p, fx(Math.max(0, h.lama - +v.ganti * mulus(p))))} hari`);
   bilahNilai(ctx, px, 100, W * 0.3, h.tangkap * mulus(p), 60, '#0f766e', `tertangkap ${Math.round(h.tangkap * mulus(p))} nyamuk/minggu`);
   if (h._sarang && p > 0.7) label(ctx, '⚠ jentik menetas di perangkap', px, 132, { ukuran: 10, tebal: true, warna: '#fff', latar: '#b91c1c' });
-  if (h._mati) label(ctx, 'air terlalu panas — ragi mati', bx, alas - bt * 0.25, { rata: 'center', ukuran: 10, tebal: true, warna: '#fff', latar: '#b91c1c' });
+  if (h._mati && p > 0.1) label(ctx, 'air terlalu panas — ragi mati', bx, alas - bt * 0.25, { rata: 'center', ukuran: 10, tebal: true, warna: '#fff', latar: '#b91c1c' });
   if (p >= 1) hasilAkhir(ctx, W, H, `CO₂ ${fx(h.co2)} g/hari selama ${fx(h.lama)} hari · ${h.tangkap} nyamuk/minggu · ${rp(h.biaya)}/bulan`, kriteriaNyamuk(v, h).every(k => k.lulus), h.tangkap >= 20);
 }
 
@@ -459,8 +463,8 @@ function gambarKompos(ctx, W, H, v, h, p) {
   ctx.fillStyle = 'rgba(255,255,255,.85)';
   for (let k = 0; k < Math.round(h._k * 40 * mulus(p)); k++) { ctx.beginPath(); ctx.arc(cx - lebar / 2 + 20 + (k * 29) % (lebar - 40), alas - 10 - (k * 17) % Math.max(10, isiT - 10), 1.6, 0, 7); ctx.fill(); }
   // oksigen masuk
-  if (h._O > 0.3) for (let k = 0; k < 3; k++) { const t = (p * 3 + k / 3) % 1; panah(ctx, cx - lebar / 2 - 40 + t * 28, alas - tinggi * (0.3 + k * 0.2), cx - lebar / 2 - 14 + t * 28, alas - tinggi * (0.3 + k * 0.2), 'rgba(14,165,233,.85)', 2); }
-  label(ctx, `O₂ ${h.oksigen}%`, cx - lebar / 2 - 44, alas - tinggi - 6, { ukuran: 10, tebal: true, warna: '#0369a1' });
+  if (h._O > 0.3 && p > 0) for (let k = 0; k < 3; k++) { const t = (p * 3 + k / 3) % 1; panah(ctx, cx - lebar / 2 - 40 + t * 28, alas - tinggi * (0.3 + k * 0.2), cx - lebar / 2 - 14 + t * 28, alas - tinggi * (0.3 + k * 0.2), 'rgba(14,165,233,.85)', 2); }
+  label(ctx, `O₂ ${nilaiUji(p, h.oksigen)}%`, cx - lebar / 2 - 44, alas - tinggi - 6, { ukuran: 10, tebal: true, warna: '#0369a1' });
   // bau
   if (!h._baik && p > 0.4) {
     ctx.strokeStyle = h.bau.startsWith('Busuk') ? 'rgba(101,163,13,.8)' : 'rgba(234,179,8,.8)'; ctx.lineWidth = 2;
@@ -469,7 +473,7 @@ function gambarKompos(ctx, W, H, v, h, p) {
   }
   termometer2(ctx, W * 0.66, 36, 100, 30 + (h.suhu - 30) * mulus(p), 20, 70, `${Math.round(30 + (h.suhu - 30) * mulus(p))} °C`, 45);
   const px = W * 0.74;
-  label(ctx, `C/N ${fx(h.cn)}`, px, 40, { ukuran: 12, tebal: true, warna: h.cn >= 25 && h.cn <= 35 ? '#15803d' : '#b45309' });
+  label(ctx, `C/N ${nilaiUji(p, fx(h.cn))}`, px, 40, { ukuran: 12, tebal: true, warna: p <= 0 ? '#334155' : h.cn >= 25 && h.cn <= 35 ? '#15803d' : '#b45309' });
   label(ctx, `hari ke-${Math.round(h.hari * mulus(p))}`, px, 64, { ukuran: 12, tebal: true });
   bilahNilai(ctx, px, 96, W * 0.22, mulus(p), 1, '#57534e', `kematangan ${Math.round(mulus(p) * 100)}%`);
   bilahNilai(ctx, px, 132, W * 0.22, +v.air, 100, +v.air > 65 || +v.air < 40 ? '#dc2626' : '#0ea5e9', `kelembapan ${v.air}%`);
@@ -518,7 +522,7 @@ function gambarSejuk(ctx, W, H, v, h, p) {
   ctx.fillStyle = { gelap: '#7f1d1d', terang: '#fca5a5', putih: '#f8fafc' }[v.atap]; ctx.strokeStyle = '#475569'; ctx.lineWidth = 2;
   ctx.beginPath(); ctx.moveTo(x0 - 20, lantai - dinding); ctx.lineTo((x0 + x1) / 2, puncak); ctx.lineTo(x1 + 20, lantai - dinding); ctx.closePath(); ctx.fill(); ctx.stroke();
   // panas dari atap
-  const panas = h.panasAtap / 1512;
+  const panas = lerp(0.4, h.panasAtap / 1512, jepit(p / 0.15, 0, 1));
   for (let k = 0; k < 5; k++) { const x = x0 + 30 + k * (x1 - x0 - 60) / 4, t = (p * 2 + k * 0.2) % 1; ctx.strokeStyle = `rgba(239,68,68,${0.2 + 0.7 * panas})`; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, lantai - dinding + 4 + t * 30); ctx.quadraticCurveTo(x + 6, lantai - dinding + 12 + t * 30, x, lantai - dinding + 20 + t * 30); ctx.stroke(); }
   // dinding & plafon
   ctx.fillStyle = '#fef3c7'; ctx.fillRect(x0, lantai - dinding, x1 - x0, dinding);
@@ -542,8 +546,8 @@ function gambarSejuk(ctx, W, H, v, h, p) {
   if (v.peneduh === 'barat' && !benda(ctx, 'pohon-peneduh', x0 + 4, lantai + 2, 140, { ay: 1 })) { ctx.fillStyle = '#78350f'; ctx.fillRect(x0 - 52, lantai - 70, 8, 70); ctx.fillStyle = '#15803d'; ctx.beginPath(); ctx.arc(x0 - 48, lantai - 90, 32, 0, 7); ctx.fill(); }
   const tSekarang = T_LUAR_SEJUK + (h.terasa - T_LUAR_SEJUK) * mulus(p);
   termometer2(ctx, W * 0.8, 40, 100, tSekarang, 24, 42, `terasa ${fx(tSekarang)} °C`, 30);
-  bilahNilai(ctx, W * 0.74, 190, W * 0.22, h.co2, 2000, h.co2 > 1000 ? '#dc2626' : '#16a34a', `CO₂ ${h.co2} ppm`);
-  label(ctx, `udara ${fx(h.suhu)} °C · plafon ${fx(h.plafon)} °C · ganti udara ${h.ach}×/jam`, 12, 16, { ukuran: 10, tebal: true, warna: '#334155', latar: 'rgba(255,255,255,.9)' });
+  bilahHasil(ctx, p, W * 0.74, 190, W * 0.22, h.co2, 2000, h.co2 > 1000 ? '#dc2626' : '#16a34a', `CO₂ ${nilaiUji(p, h.co2)} ppm`);
+  label(ctx, `udara ${nilaiUji(p, fx(h.suhu))} °C · plafon ${nilaiUji(p, fx(h.plafon))} °C · ganti udara ${nilaiUji(p, h.ach)}×/jam`, 12, 16, { ukuran: 10, tebal: true, warna: '#334155', latar: 'rgba(255,255,255,.9)' });
   if (p >= 1) hasilAkhir(ctx, W, H, `Suhu terasa ${fx(h.terasa)} °C · CO₂ ${h.co2} ppm · ${rp(h.biaya)}`, kriteriaSejuk(v, h).every(k => k.lulus), h.terasa <= 31);
 }
 
@@ -593,7 +597,7 @@ function gambarTetes(ctx, W, H, v, h, p) {
   ctx.strokeStyle = '#78350f'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(wx - ww / 2 + 4, wy); ctx.lineTo(wx - ww / 2 + 4, tanah); ctx.moveTo(wx + ww / 2 - 4, wy); ctx.lineTo(wx + ww / 2 - 4, tanah); ctx.stroke();
   // wadah & air menyusut
   ctx.fillStyle = '#e0f2fe'; ctx.strokeStyle = '#334155'; ctx.lineWidth = 2; kotakBulat(ctx, wx - ww / 2, wy - wt, ww, wt, 6); ctx.fill(); ctx.stroke();
-  const sisa = jepit(1 - (5 / h.tahan) * mulus(p), 0, 1);
+  const sisa = p > 0 ? jepit(1 - (5 / h.tahan) * mulus(p), 0, 1) : 1; // tahan bisa 0, dan 5 / 0 × 0 bukan angka
   ctx.fillStyle = '#38bdf8'; ctx.fillRect(wx - ww / 2 + 3, wy - 3 - (wt - 6) * sisa, ww - 6, (wt - 6) * sisa);
   label(ctx, `↕ ${fx(+v.tinggi, 1)} m`, wx, (wy + tanah) / 2, { rata: 'center', ukuran: 10, tebal: true, warna: '#334155', latar: 'rgba(255,255,255,.9)' });
   // selang & tanaman
@@ -603,7 +607,7 @@ function gambarTetes(ctx, W, H, v, h, p) {
   for (let k = 0; k < TANAMAN_TETES; k++) {
     const x = xa + 30 + k * (x1 - xa - 40) / (TANAMAN_TETES - 1);
     const urut = v.jalur === 'cabang' ? (k % 5) / 4 : k / (TANAMAN_TETES - 1);
-    const air = h.debit * (1 - (1 - h.rata / 100) * urut), cukup = air >= h.butuh;
+    const air = h.debit * (1 - (1 - h.rata / 100) * urut), cukup = p <= 0 || air >= h.butuh;
     // tetes
     const t = (p * 6 + k * 0.13) % 1;
     ctx.fillStyle = '#0ea5e9'; ctx.beginPath(); ctx.arc(x, yTanam - 60 + t * 44, 2.4, 0, 7); ctx.fill();
@@ -669,7 +673,7 @@ function gambarMangrove(ctx, W, H, v, h, p) {
   const nPohon = Math.round(jepit(+v.rapat / 40, 0, 1) * lebarPx / 9), tinggiPohon = 14 + 30 * (1 - Math.exp(-(+v.umur) / 5));
   for (let k = 0; k < nPohon; k++) {
     const x = xa + 6 + k * (lebarPx - 12) / Math.max(1, nPohon - 1) + ((k * 7) % 5);
-    const mati = (k * 37 % 100) >= h.hidup;
+    const mati = p > 0.2 + (k % 5) * 0.1 && (k * 37 % 100) >= h.hidup; // bibit mati bertahap selama uji
     if (mati) continue;
     const bakau = v.jenis === 'bakau' || (v.jenis === 'campur' && x > xa + lebarPx * 0.4);
     if (benda(ctx, bakau ? 'pohon-bakau' : 'pohon-apiapi', x, muka + 6, 12 + tinggiPohon * 0.75, { ay: 1 })) continue;
@@ -684,16 +688,16 @@ function gambarMangrove(ctx, W, H, v, h, p) {
   for (let g = 0; g < 4; g++) {
     ctx.beginPath();
     for (let x = 0; x <= xPantai; x += 6) {
-      const dalam = Math.max(0, x - xa) / Math.max(1, lebarPx), amp = 14 * (x < xa ? 1 : Math.exp(Math.log(Math.max(h.gelombang, 0.02)) * jepit(dalam, 0, 1)));
+      const dalam = Math.max(0, x - xa) / Math.max(1, lebarPx), amp = 14 * (x < xa ? 1 : lerp(1, Math.exp(Math.log(Math.max(h.gelombang, 0.02)) * jepit(dalam, 0, 1)), jepit(p / 0.2, 0, 1)));
       const y = muka - 4 + g * 14 + Math.sin(x / 26 - p * 18 + g) * amp * 0.5;
       x === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
     }
     ctx.stroke();
   }
   label(ctx, 'gelombang 1 m', 12, muka - 22, { ukuran: 10, tebal: true, warna: '#0c4a6e', latar: 'rgba(255,255,255,.9)' });
-  label(ctx, `tiba ${fx(h.gelombang, 2)} m`, xPantai - 4, muka - 30, { rata: 'right', ukuran: 10, tebal: true, warna: '#0c4a6e', latar: 'rgba(255,255,255,.9)' });
+  label(ctx, `tiba ${nilaiUji(p, fx(h.gelombang, 2))} m`, xPantai - 4, muka - 30, { rata: 'right', ukuran: 10, tebal: true, warna: '#0c4a6e', latar: 'rgba(255,255,255,.9)' });
   label(ctx, `${JENIS_MANGROVE[v.jenis].nama} · lebar ${v.lebar} m · ${v.rapat} pohon/100 m² · umur ${v.umur} th`, 12, 16, { ukuran: 10, tebal: true, warna: '#334155', latar: 'rgba(255,255,255,.9)' });
-  label(ctx, `karbon tersimpan ± ${fx(h.karbon)} ton CO₂/tahun`, 12, 40, { ukuran: 10, warna: '#166534', latar: 'rgba(255,255,255,.85)' });
+  label(ctx, `karbon tersimpan ± ${nilaiUji(p, fx(h.karbon))} ton CO₂/tahun`, 12, 40, { ukuran: 10, warna: '#166534', latar: 'rgba(255,255,255,.85)' });
   if (p >= 1) hasilAkhir(ctx, W, H, `Abrasi ${fx(h.abrasi, 2)} m/tahun · gelombang tiba ${fx(h.gelombang, 2)} m · bibit hidup ${h.hidup}%`, kriteriaMangrove(v, h).every(k => k.lulus), h.abrasi <= 0.5);
 }
 
@@ -762,7 +766,7 @@ function gambarTempe(ctx, W, H, v, h, p) {
   termometer2(ctx, W * 0.72, 40, 100, +v.suhu + (h.tengah - +v.suhu) * mulus(p), 20, 50, `tengah ${fx(+v.suhu + (h.tengah - +v.suhu) * mulus(p))} °C`, 38);
   const px = W * 0.79;
   label(ctx, `jam ke-${Math.round(+v.lama * mulus(p))}`, px, 46, { ukuran: 12, tebal: true });
-  bilahNilai(ctx, px, 80, W * 0.18, h.tutup * mulus(p), 100, h.tutup >= 95 ? '#16a34a' : '#f59e0b', `kapang ${Math.round(h.tutup * mulus(p))}%`);
+  bilahHasil(ctx, p, px, 80, W * 0.18, h.tutup * mulus(p), 100, h.tutup >= 95 ? '#16a34a' : '#f59e0b', `kapang ${Math.round(h.tutup * mulus(p))}%`);
   if (p >= 1) hasilAkhir(ctx, W, H, `${h.kompak} · ${h.aroma} · tengah ${fx(h.tengah)} °C`, kriteriaTempe(v, h).every(k => k.lulus), h.tutup >= 95);
 }
 
@@ -850,7 +854,7 @@ function gambarIklim(ctx, W, H, v, h, p) {
     kotakBulat(ctx, x - lb / 2, y - tb, lb, tb, 8); ctx.fill(); ctx.stroke();
     ctx.fillStyle = v.tutup === 'rapat' ? '#0d9488' : '#f59e0b'; ctx.fillRect(x - 6, y - tb - 9, 12, 9);
     if (co2) {
-      for (let k = 0; k < Math.round(h.kadar / 6); k++) { const a = k * 2.4 + p * 3, rx = x + Math.sin(a) * (lb / 2 - 6), ry = y - 12 - ((k * 13 + p * 40) % (tb - 24)); ctx.fillStyle = 'rgba(71,85,105,.6)'; ctx.beginPath(); ctx.arc(rx, ry, 2, 0, 7); ctx.fill(); }
+      for (let k = 0; k < Math.round(h.kadar / 6 * jepit(p / 0.2, 0, 1)); k++) { const a = k * 2.4 + p * 3, rx = x + Math.sin(a) * (lb / 2 - 6), ry = y - 12 - ((k * 13 + p * 40) % (tb - 24)); ctx.fillStyle = 'rgba(71,85,105,.6)'; ctx.beginPath(); ctx.arc(rx, ry, 2, 0, 7); ctx.fill(); }
       if (h.cair > 0) { const tc = Math.min(tb * 0.6, h.cair / 1500 * tb); ctx.fillStyle = 'rgba(56,189,248,.6)'; ctx.fillRect(x - lb / 2 + 2, y - tc, lb - 4, tc - 1); }
       if (v.tutup === 'longgar') for (let k = 0; k < 3; k++) { const t = (p * 2 + k / 3) % 1; ctx.fillStyle = `rgba(71,85,105,${0.6 * (1 - t)})`; ctx.beginPath(); ctx.arc(x + 4 + k * 3, y - tb - 12 - t * 22, 2, 0, 7); ctx.fill(); }
     }
@@ -870,7 +874,7 @@ function gambarIklim(ctx, W, H, v, h, p) {
   const ta = T_RUANG_IKLIM + (h.tAir - T_RUANG_IKLIM) * kp, tc = T_RUANG_IKLIM + (h.tCo2 - T_RUANG_IKLIM) * kp;
   termometer2(ctx, W * 0.8, 52, 104, ta, 25, 60, `udara ${fx(ta)}°`, 50);
   termometer2(ctx, W * 0.93, 52, 104, tc, 25, 60, `CO₂ ${fx(tc)}°`, 50);
-  label(ctx, `${LAMPU_IKLIM[v.lampu].nama} · jarak ${v.jarak} cm · ${v.waktu} menit · CO₂ ± ${h.kadar}%`, 12, 16, { ukuran: 10, tebal: true, warna: '#334155', latar: 'rgba(255,255,255,.9)' });
+  label(ctx, `${LAMPU_IKLIM[v.lampu].nama} · jarak ${v.jarak} cm · ${v.waktu} menit · CO₂ ± ${nilaiUji(p, h.kadar)}%`, 12, 16, { ukuran: 10, tebal: true, warna: '#334155', latar: 'rgba(255,255,255,.9)' });
   if (p >= 1) hasilAkhir(ctx, W, H, `Selisih ${fx(h.selisih)} °C · suhu tertinggi ${fx(h.tMaks)} °C · ${rp(h.biaya)}`, kriteriaIklim(v, h).every(k => k.lulus), h.selisih >= 1);
 }
 Object.assign(SIM, {
@@ -925,7 +929,7 @@ function hitungTroli(v) {
     berat: Math.round(berat), terbenam: bulat(terbenam, 1), gesek: Math.round(gesek),
     resultan: Math.round(resultan), percepatan: bulat(a, 2), laju: bulat(laju, 2),
     waktu: bergerak ? bulat(waktu, 1) : '—', biaya,
-    _bergerak: bergerak, _amblas: terbenam > 3, _mu: mu, _m: m
+    _bergerak: bergerak, _amblas: terbenam > 3, _mu: mu, _m: m, _a: a, _v: laju
   };
 }
 function kriteriaTroli(v, h) {
@@ -936,7 +940,14 @@ function kriteriaTroli(v, h) {
     { teks: 'Biaya ≤ Rp 60.000', lulus: h.biaya <= 60000, nilai: rp(h.biaya) }
   ];
 }
+// pita hasil akhir: dipakai bersama oleh tampilan 2D dan 3D (js/sim-3d.js)
+function akhirTroli(ctx, W, H, v, h) {
+  const ok = kriteriaTroli(v, h).every(k => k.lulus);
+  hasilAkhir(ctx, W, H, h._bergerak ? `40 m: ${fx(h.waktu)} detik · benam ${fx(h.terbenam)} cm` : `Gesek maks ${h.gesek} N ≥ tarikan 120 N → diam`, ok, h._bergerak);
+}
+// Sebelum diuji (p = 0) gambar tidak boleh membocorkan hasil: angka, panjang panah gesek, dan kedalaman terbenam disembunyikan.
 function gambarTroli(ctx, W, H, v, h, p) {
+  const sudahUji = p > 0;
   const Li = LINTAS_TROLI[v.lintas], lebarBan = LEBAR_TROLI[v.lebar].w;
   const tanah = Math.round(H * 0.4), jalanW = 34;
   langit(ctx, W, H, true);
@@ -965,7 +976,7 @@ function gambarTroli(ctx, W, H, v, h, p) {
   const mulai = 74, selesai = W - jalanW - 56;
   const maju = h._bergerak ? mulus(jepit(p, 0, 1)) : 0;
   const x = mulai + maju * (selesai - mulai);
-  const benam = jepit(h.terbenam, 0, 12) * 2;
+  const benam = jepit(h.terbenam, 0, 12) * 2 * jepit(p / 0.08, 0, 1);
   const dasar = tanah + 70 + benam;
   // alur yang ditinggalkan tumpuan di pasir
   if (benam > 1.5) { ctx.fillStyle = 'rgba(120,98,60,.3)'; ctx.fillRect(mulai - 14, tanah + 70, Math.max(0, x - mulai + 14), Math.min(14, benam)); }
@@ -1007,20 +1018,22 @@ function gambarTroli(ctx, W, H, v, h, p) {
   const pT = Math.min(58, W - 10 - (x + bakW / 2 + 6));
   if (pT > 14) panah(ctx, x + bakW / 2 + 6, yT, x + bakW / 2 + 6 + pT, yT, '#16a34a', 4);
   label(ctx, 'F tarik 120 N', jepit(x + bakW / 2 + 8, 6, W - 96), yT - 17, { ukuran: 11, warna: '#15803d', latar: 'rgba(255,255,255,.9)' });
-  const pG = jepit(h.gesek / 4, 20, 58);
+  const pG = sudahUji ? jepit(h.gesek / 4, 20, 58) : 26;
   panah(ctx, x - bakW / 2 - 6, yG, Math.max(6, x - bakW / 2 - 6 - pG), yG, '#dc2626', 4);
-  label(ctx, h._bergerak ? `f gesek ${h.gesek} N` : `f gesek maks ${h.gesek} N`, jepit(x - bakW / 2 - 8 - pG, 6, W - 96), yG + 17, { ukuran: 11, warna: '#b91c1c', latar: 'rgba(255,255,255,.9)' });
+  label(ctx, !sudahUji ? 'f gesek ? N' : h._bergerak ? `f gesek ${h.gesek} N` : `f gesek maks ${h.gesek} N`, jepit(x - bakW / 2 - 8 - pG, 6, W - 96), yG + 17, { ukuran: 11, warna: '#b91c1c', latar: 'rgba(255,255,255,.9)' });
 
   // bilah ukur, keterangan gerak, dan keterangan rancangan
-  bilahNilai(ctx, 12, 28, 116, h.gesek, 400, h.gesek <= F_TARIK_TROLI ? '#16a34a' : '#dc2626', `gaya gesek ${h.gesek} N · batas 120`);
-  bilahNilai(ctx, 12, 60, 116, h.terbenam, 12, h._amblas ? '#dc2626' : '#0ea5e9', `terbenam ${fx(h.terbenam)} cm · batas 3`);
-  label(ctx, h._bergerak ? `resultan ${h.resultan} N → a = ${fx(h.percepatan, 2)} m/s²` : `resultan ${h.resultan} N → troli DIAM`,
+  if (sudahUji) {
+    bilahNilai(ctx, 12, 28, 116, h.gesek, 400, h.gesek <= F_TARIK_TROLI ? '#16a34a' : '#dc2626', `gaya gesek ${h.gesek} N · batas 120`);
+    bilahNilai(ctx, 12, 60, 116, h.terbenam, 12, h._amblas ? '#dc2626' : '#0ea5e9', `terbenam ${fx(h.terbenam)} cm · batas 3`);
+  } else {
+    bilahNilai(ctx, 12, 28, 116, 0, 400, '#e2e8f0', 'gaya gesek ? N · batas 120'); bilahNilai(ctx, 12, 60, 116, 0, 12, '#e2e8f0', 'terbenam ? cm · batas 3');
+  }
+  if (!sudahUji) label(ctx, AJAK_UJI, W / 2, tanah - 30, { ukuran: 11, rata: 'center', warna: '#0f766e', latar: 'rgba(255,255,255,.92)' });
+  else label(ctx, h._bergerak ? `resultan ${h.resultan} N → a = ${fx(h.percepatan, 2)} m/s²` : `resultan ${h.resultan} N → troli DIAM`,
     W / 2, tanah - 30, { ukuran: 11, tebal: !h._bergerak, rata: 'center', warna: h._bergerak ? '#0f172a' : '#b91c1c', latar: 'rgba(255,255,255,.92)' });
   label(ctx, `${TUMPU_TROLI[v.tumpu].nama} · ${lebarBan} cm · ${Li.nama}`, W / 2, H - 42, { ukuran: 10, rata: 'center', warna: '#334155', latar: 'rgba(255,255,255,.9)' });
-  if (p >= 1) {
-    const ok = kriteriaTroli(v, h).every(k => k.lulus);
-    hasilAkhir(ctx, W, H, h._bergerak ? `40 m: ${fx(h.waktu)} detik · benam ${fx(h.terbenam)} cm` : `Gesek maks ${h.gesek} N ≥ tarikan 120 N → diam`, ok, h._bergerak);
-  }
+  if (p >= 1) akhirTroli(ctx, W, H, v, h);
 }
 Object.assign(SIM, {
   troli: { hitung: hitungTroli, kriteria: kriteriaTroli, gambar: gambarTroli, sumbuX: ['muatan', 'jumlah'], sumbuY: ['gesek', 'resultan', 'terbenam'] }
@@ -1181,8 +1194,9 @@ function gambarKunci(ctx, W, H, v, h, p) {
   };
   K.pasangan.forEach(s => { cabang(s, s.ya, '#16a34a'); cabang(s, s.tidak, '#94a3b8'); });
 
-  // kotak ujung: hijau bila berisi satu jenis, merah putus-putus bila belum terpisah
-  K.ujung.forEach(u => {
+  // kotak ujung: hijau bila berisi satu jenis, merah putus-putus bila belum terpisah (sebelum diuji: satu bak netral)
+  if (p <= 0) { ctx.fillStyle = '#fff'; kotakBulat(ctx, 1.5, yUjung - 20, W - 3, 40, 7); ctx.fill(); ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5; ctx.stroke(); }
+  else K.ujung.forEach(u => {
     const tunggal = u.isi.length === 1;
     ctx.fillStyle = tunggal ? '#dcfce7' : '#fee2e2';
     kotakBulat(ctx, u.x0 + 1.5, yUjung - 20, u.isi.length * sel - 3, 40, 7); ctx.fill();
@@ -1243,7 +1257,8 @@ function gambarKunci(ctx, W, H, v, h, p) {
     hasilAkhir(ctx, W, H, `Terpisah ${h.terpisah}/${JUMLAH_JENIS} jenis · tepat ${h.tepat}%`, ok, h.terpisah === JUMLAH_JENIS);
   } else {
     label(ctx, 'garis hijau = ya · garis kelabu = tidak', W / 2, y1, { ukuran: 10.5, rata: 'center', warna: '#475569' });
-    if (h.terpisah < JUMLAH_JENIS) label(ctx, 'kotak merah = jenis belum terpisah', W / 2, H - 20, { ukuran: 10.5, rata: 'center', warna: '#b91c1c' });
+    if (p <= 0) label(ctx, AJAK_UJI, W / 2, H - 20, { ukuran: 10.5, rata: 'center', warna: '#0f766e' });
+    else if (h.terpisah < JUMLAH_JENIS) label(ctx, 'kotak merah = jenis belum terpisah', W / 2, H - 20, { ukuran: 10.5, rata: 'center', warna: '#b91c1c' });
   }
 }
 Object.assign(SIM, {
