@@ -199,3 +199,13 @@ putih bila perlu, lalu memasangnya ke simulasi dengan garis meja/tanah yang pas.
 
 Tips konsistensi Tahap 2: buat semua benda dalam SATU sesi chat AI yang sama, dan minta
 "same style, same scale, same lighting as the previous image".
+
+---
+
+## Misi 26 — 10 makhluk hidup mangrove (`mh-*.png`, 128×128 transparan, 22 Des 2026)
+Dibuat sebagai SATU lembar 5×2 berlatar magenta murni (#FF00FF) supaya gayanya seragam, lalu dipotong dan
+latarnya dihapus dengan Pillow (magenta dipilih karena kuntul berwarna putih). Urutan: gelodok, katak, biawak,
+kuntul, monyet / capung, laba, kepiting, siput, bakau.
+```
+Sprite sheet 3:2, exactly 10 organisms in a neat 5x2 grid on a plain pure magenta (#FF00FF) background, no shadows, no grid lines, no text. Top row: mudskipper (side view, raised dorsal fin), brown spotted mangrove frog, dark monitor lizard with yellow spots, white egret, grey-brown long-tailed macaque. Bottom row: red dragonfly from above (exactly 2 pairs of wings, 3 pairs of legs), brown spider from above (exactly 4 pairs of legs), dark green mud crab (large claws + 4 pairs of legs), mangrove snail with a long conical spiral shell, small mangrove tree with stilt roots. Flat vector illustration, soft gradients, thin dark outline, biologically accurate, no pink or purple on the objects.
+```

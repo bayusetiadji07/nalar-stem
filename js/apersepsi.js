@@ -10,6 +10,13 @@ const APERSEPSI = {
     manfaat: ['Membantu nelayan memindahkan hasil tangkapan tanpa memikul dan tanpa ikan tumpah.', 'Memahami alasan koper, gerobak pasar, dan alat berat memakai roda dengan lebar tertentu.'],
     profesi: ['Perancang alat angkut', 'Teknisi mesin pertanian', 'Ahli ergonomi kerja']
   },
+  identifikasi: {
+    pemantik: 'Di lumpur mangrove ada hewan kecil bermata menonjol yang melompat-lompat dengan siripnya. Ada yang menyebutnya kadal, ada yang menyebutnya katak. Bagaimana caramu memastikan hewan apa itu sebenarnya tanpa bertanya kepada siapa pun?',
+    ingat: ['Makhluk hidup memiliki ciri yang dapat diamati, misalnya jumlah kaki, penutup tubuh, dan bentuk daun.', 'Hewan dapat dibedakan menjadi yang bertulang belakang dan yang tidak bertulang belakang.'],
+    tebak: { q: 'Ciri mana yang menurutmu paling dapat dipercaya untuk mengenali makhluk hidup?', opsi: ['Warna dan ukurannya', 'Tempat hidup dan perilakunya', 'Struktur tubuhnya'] },
+    manfaat: ['Membantu pengunjung mengenal kekayaan hayati mangrove Besuki tanpa harus selalu didampingi pemandu.', 'Mengenali hewan berbahaya, hama tanaman, dan tanaman obat dengan lebih teliti.'],
+    profesi: ['Ahli taksonomi', 'Pemandu ekowisata', 'Petugas karantina hewan dan tumbuhan']
+  },
   penjernih: {
     pemantik: 'Saat kemarau, banyak sumur di desa mengering. Pernahkah kamu melihat air sungai yang keruh kecokelatan? Bisakah air seperti itu dibuat jernih hanya dengan bahan di sekitar rumah?',
     ingat: ['Campuran adalah gabungan dua zat atau lebih yang sifat aslinya masih ada, misalnya air dan lumpur.', 'Partikel padat yang besar bisa ditahan saringan, sedangkan partikel yang sangat kecil bisa lolos.'],

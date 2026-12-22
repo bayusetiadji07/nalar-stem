@@ -216,3 +216,8 @@ Four-panel illustration (2x2) about friction and force in a coastal East Java vi
 3) a cart with wide rubber-wrapped wheels staying on top of the sand next to a cart with thin narrow wheels sunk deep into it, side by side for comparison;
 4) a close-up of a cart axle: a drop of oil on the hub, the wheel spinning freely, with a hand turning it lightly.
 ```
+
+### Tambahan misi ke-26 (22 Des 2026) — `misi-identifikasi.jpg` & `materi-identifikasi.jpg`
+Dibuat di percakapan ChatGPT yang sama dengan misi troli agar gayanya senada; 3:2, TANPA tulisan, dikecilkan ke 960×640.
+- `assets/img/misi-identifikasi.jpg` (sampul): tiga murid di jembatan kayu mangrove mengamati dari jarak aman tanpa menyentuh; satu memakai lup, satu memegang kartu bagan bercabang dua, satu mencatat. Di sekitarnya gelodok, kepiting bakau, kuntul, monyet ekor panjang, capung, laba-laba, dan akar tunjang bakau.
+- `assets/img/materi/materi-identifikasi.jpg` (indeks bagian 3, "Kelompok hewan di sekitar mangrove"): 4 panel: capung 6 kaki vs laba-laba 8 kaki · gelodok bersirip vs katak berkulit lembap · biawak bersisik vs kuntul berbulu · dua murid menyusun kartu hewan menjadi bagan bercabang dua.

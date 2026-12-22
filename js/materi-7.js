@@ -73,6 +73,23 @@ const SVG_GAYA_TROLI = `<svg viewBox="0 0 600 250" class="svg-materi" role="img"
   <text x="300" y="22" text-anchor="middle" font-size="13" fill="#334155">Resultan mendatar = 120 N − 45 N = 75 N ke kanan</text>
 </svg>`;
 
+const SVG_KUNCI_DIKOTOMI = `<svg viewBox="18 12 580 294" class="svg-materi" role="img" aria-label="Bagan kunci dikotomi untuk capung, laba-laba, kepiting, dan siput">
+  <style>.kd-t{font:700 17px var(--font,system-ui);fill:#fff}.kd-h{font:700 18px var(--font,system-ui);fill:#14532d}.kd-s{font:600 16px var(--font,system-ui);fill:#475569}</style>
+  <g fill="none" stroke-width="3">
+    <path d="M320 52 H170 V100" stroke="#16a34a"/><path d="M320 52 H530 V236" stroke="#94a3b8"/>
+    <path d="M170 124 H80 V236" stroke="#16a34a"/><path d="M170 124 H290 V168" stroke="#94a3b8"/>
+    <path d="M290 192 H215 V236" stroke="#16a34a"/><path d="M290 192 H375 V236" stroke="#94a3b8"/>
+  </g>
+  <rect x="215" y="24" width="210" height="34" rx="17" fill="#0f766e"/><text class="kd-t" x="320" y="47" text-anchor="middle">1. Kaki beruas-ruas?</text>
+  <rect x="83" y="98" width="174" height="34" rx="17" fill="#0f766e"/><text class="kd-t" x="170" y="121" text-anchor="middle">2. Kaki 3 pasang?</text>
+  <rect x="225" y="166" width="130" height="34" rx="17" fill="#0f766e"/><text class="kd-t" x="290" y="189" text-anchor="middle">3. Bercapit?</text>
+  ${[[80, 'Capung'], [215, 'Kepiting'], [375, 'Laba-laba'], [530, 'Siput']].map(([x, n]) => `<rect x="${x - 52}" y="236" width="104" height="36" rx="9" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/><text class="kd-h" x="${x}" y="260" text-anchor="middle">${n}</text>`).join('')}
+  <text class="kd-s" x="180" y="80">ya</text><text class="kd-s" x="522" y="80" text-anchor="end">tidak</text>
+  <text class="kd-s" x="90" y="152">ya</text><text class="kd-s" x="282" y="150" text-anchor="end">tidak</text>
+  <text class="kd-s" x="207" y="222" text-anchor="end">ya</text><text class="kd-s" x="384" y="222">tidak</text>
+  <text class="kd-s" x="310" y="296" text-anchor="middle">4 jenis dipisahkan oleh 3 pasang pernyataan</text>
+</svg>`;
+
 pasangMateri({
   troli: bukuMateri('troli', {
     pembuka: 'Memikul 30 kg ikan di pasir gembur terasa jauh lebih berat daripada mendorong gerobak di jalan paving, padahal beban yang diangkut sama saja. Yang berbeda adalah <b>gaya gesek</b> yang harus dilawan dan <b>resultan gaya</b> yang akhirnya menggerakkan beban itu.',
@@ -103,6 +120,37 @@ pasangMateri({
     ringkas: [['Konsep', 'Inti'], ['Arah gaya gesek', 'selalu berlawanan dengan arah gerak benda'], ['Faktor gaya gesek', 'kekasaran permukaan dan berat benda, bukan luas sentuh'], ['Roda dan rol', 'mengubah gesekan luncur menjadi gesekan guling yang jauh lebih kecil'], ['ΣF = 0', 'benda diam atau bergerak lurus beraturan'], ['a = ΣF ÷ m', 'resultan besar mempercepat, massa besar memperlambat percepatan'], ['p = F ÷ A', 'tumpuan lebar menurunkan tekanan sehingga tidak terbenam']],
     aman: 'jangan melilitkan tali penarik ke jari, pergelangan tangan, atau leher, dan pakailah kantong pasir sebagai beban uji, bukan teman sekelas.',
     uji: [['Mengapa troli yang diseret jauh lebih berat ditarik daripada troli beroda, padahal muatannya sama?', 'Bandingkan gesekan luncur dengan gesekan guling.'], ['Gaya tarik 120 N dan gaya gesek 120 N bekerja pada satu troli. Bagaimana keadaan geraknya? Jelaskan.', 'Hitung dahulu resultan gayanya.'], ['Mengapa roda yang sempit justru membuat tarikan di pasir makin berat?', 'Hubungkan tekanan, kedalaman terbenam, dan gaya gesek.']]
+  }),
+  identifikasi: bukuMateri('identifikasi', {
+    pembuka: 'Lebih dari satu juta jenis makhluk hidup sudah diberi nama, dan tidak ada orang yang hafal semuanya. Ilmuwan mengenalinya dengan cara yang sama seperti yang akan kamu rancang: mencocokkan <b>ciri</b>, selangkah demi selangkah, dengan <b>kunci identifikasi</b>.',
+    bagian: [
+      ['Klasifikasi dan identifikasi', `<p><b>Klasifikasi</b> adalah mengelompokkan makhluk hidup berdasarkan <b>persamaan dan perbedaan</b> cirinya. <b>Identifikasi</b> adalah menentukan nama atau kelompok suatu makhluk hidup dengan mencocokkan cirinya pada kelompok yang sudah ada.</p>
+        ${mTabel(['Kegiatan', 'Pertanyaannya', 'Contoh'], [['Klasifikasi', 'Mana saja yang sekelompok?', 'capung dan kupu-kupu dikelompokkan sebagai serangga'], ['Identifikasi', 'Makhluk apa ini?', 'hewan berkaki 3 pasang dan bersayap 2 pasang panjang dikenali sebagai capung']])}
+        <p>Dengan klasifikasi, makhluk hidup yang sangat beragam lebih mudah dipelajari, dibandingkan, dan dibicarakan tanpa salah paham.</p>`],
+      ['Ciri yang dapat dipercaya', `<p>Ciri yang baik untuk identifikasi bersifat <b>tetap</b> pada jenis itu, <b>dapat diamati</b>, dan <b>membedakan</b> dari jenis lain.</p>
+        ${mTabel(['Ciri', 'Dapat dipercaya?', 'Alasannya'], [['Struktur tubuh (tulang belakang, jumlah kaki, sirip, daun)', 'ya', 'hampir tidak berubah sepanjang hidup hewan atau tumbuhan dewasa'], ['Warna', 'kurang', 'berubah karena umur, jenis kelamin, cahaya, atau lumpur'], ['Ukuran', 'kurang', 'anak dan induknya berbeda ukuran'], ['Tempat hidup', 'kurang', 'banyak kelompok berbeda tinggal di tempat yang sama']])}
+        ${mKotak('miskon', 'hidup di air tidak otomatis berarti ikan. Paus dan lumba-lumba bernapas dengan paru-paru dan menyusui anaknya, jadi keduanya mamalia. Kelelawar juga mamalia walaupun dapat terbang.')}`],
+      ['Tingkatan kelompok dan nama ilmiah', `<p>Kelompok makhluk hidup disusun bertingkat dari yang paling umum sampai yang paling khusus. Makin ke bawah, anggotanya makin sedikit dan makin banyak persamaannya.</p>
+        ${mRumus('kingdom → filum/divisi → kelas → ordo → famili → genus → spesies', 'filum dipakai untuk hewan, divisi untuk tumbuhan')}
+        <p>Salah satu sistem yang banyak dipakai di sekolah membagi makhluk hidup menjadi <b>lima kingdom</b>: Monera (bakteri), Protista, Fungi (jamur), Plantae (tumbuhan), dan Animalia (hewan).</p>
+        <p>Setiap spesies memiliki <b>nama ilmiah</b> dua kata yang diperkenalkan Carolus Linnaeus. Kata pertama adalah genus (diawali huruf besar), kata kedua penunjuk spesies (huruf kecil), dan keduanya dicetak miring. Contohnya monyet ekor panjang, <i>Macaca fascicularis</i>.</p>
+        ${mKotak('tahukah', 'ikan gelodok punya banyak nama daerah: glodok, tembakul, belacak. Nama ilmiah membuat orang dari daerah mana pun tahu bahwa yang dibicarakan adalah kelompok ikan yang sama.')}`],
+      ['Kelompok hewan di sekitar mangrove', `<p>Hewan <b>vertebrata</b> memiliki tulang belakang, sedangkan hewan <b>avertebrata</b> (invertebrata) tidak.</p>
+        ${mTabel(['Kelompok vertebrata', 'Ciri utama', 'Contoh'], [['Ikan (Pisces)', 'bersirip dan bernapas dengan insang', 'ikan gelodok'], ['Amfibi', 'kulit lembap, umumnya mengalami metamorfosis', 'katak bakau'], ['Reptil', 'kulit kering bersisik', 'biawak air'], ['Burung (Aves)', 'berbulu, bersayap, dan berparuh', 'burung kuntul'], ['Mamalia', 'berambut dan menyusui anaknya', 'monyet ekor panjang']])}
+        ${mTabel(['Kelompok avertebrata', 'Ciri utama', 'Contoh'], [['Serangga (Insecta)', 'kaki 3 pasang; tubuh terbagi kepala, dada, perut', 'capung'], ['Arachnida', 'kaki 4 pasang, tidak bersayap', 'laba-laba'], ['Crustacea', 'berkulit keras; kepiting berkaki 5 pasang, sepasang menjadi capit', 'kepiting bakau'], ['Mollusca', 'tubuh lunak, banyak yang bercangkang', 'siput bakau']])}
+        <p><b>Tumbuhan</b> dikelompokkan dari struktur tubuh dan cara berkembang biaknya. Bakau termasuk tumbuhan berbiji, sedangkan paku laut berkembang biak dengan spora.</p>
+        ${mKotak('miskon', 'laba-laba bukan serangga. Hitung kakinya: laba-laba berkaki 4 pasang, sedangkan serangga dewasa berkaki 3 pasang.')}`],
+      ['Menyusun kunci dikotomi', `${mGbr(SVG_KUNCI_DIKOTOMI, 'Gambar 1. Kunci dikotomi untuk empat hewan avertebrata.')}
+        <p><b>Kunci dikotomi</b> (kunci determinasi) terdiri atas pasangan pernyataan yang <b>berlawanan</b>. Pembaca memilih satu dari dua, lalu mengikuti petunjuk ke nomor berikutnya sampai menemukan nama jenisnya.</p>
+        ${mRumus('pasang pernyataan = n − 1', 'n = jumlah jenis yang dipisahkan; setiap pasang memecah satu kelompok menjadi dua')}
+        <p>Aturan menulis pernyataan yang baik:</p>
+        <ul><li>Satu pasang membahas <b>ciri yang sama</b>, misalnya "berparuh" dan "tidak berparuh".</li><li>Pakai hal yang dapat <b>dihitung atau diukur</b>: "kaki 3 pasang", bukan "kakinya banyak".</li><li>Mulailah dengan ciri yang membagi kelompok menjadi dua bagian <b>hampir sama banyak</b>.</li><li>Uji kuncimu pada orang yang belum mengenal jenisnya.</li></ul>
+        ${mKotak('misi', 'untuk 10 jenis kamu membutuhkan 9 pasang pernyataan. Bila kurang, ada jenis yang masih berkumpul; bila lebih, pembaca hanya membuang waktu.')}
+        ${mKotak('coba', 'mainkan tebak benda dengan temanmu: pikirkan satu dari 16 benda di kelas, dan ia hanya boleh bertanya "ya/tidak". Bila setiap pertanyaan membagi dua sama banyak, ia selalu berhasil dalam 4 pertanyaan.')}`]
+    ],
+    ringkas: [['Konsep', 'Inti'], ['Klasifikasi', 'mengelompokkan berdasarkan persamaan dan perbedaan ciri'], ['Identifikasi', 'menentukan nama atau kelompok dengan mencocokkan ciri'], ['Ciri terbaik', 'struktur tubuh: tetap, dapat diamati, dan membedakan'], ['Serangga dan laba-laba', 'kaki 3 pasang dan kaki 4 pasang'], ['Nama ilmiah', 'Genus + penunjuk spesies, dicetak miring'], ['Kunci dikotomi', 'pasangan pernyataan berlawanan; n jenis butuh n − 1 pasang']],
+    aman: 'amati makhluk hidup tanpa menangkap atau menyentuhnya, dan jangan memasukkan tangan ke lubang lumpur atau semak.',
+    uji: [['Mengapa ikan gelodok digolongkan sebagai ikan walaupun sering berada di atas lumpur?', 'Lihat struktur tubuhnya, bukan tempatnya.'], ['Sebuah kunci dikotomi untuk 6 jenis tumbuhan hanya berisi 3 pasang pernyataan. Apa yang akan terjadi?', 'Hitung n − 1, lalu bandingkan.'], ['Ubahlah pernyataan "sayapnya besar" menjadi pernyataan yang lebih baik, dan jelaskan alasannya.', 'Apa yang dapat dihitung atau diukur dari sebuah sayap?']]
   }),
   penjernih: bukuMateri('penjernih', {
     pembuka: 'Air sungai yang keruh tampak seperti satu zat, padahal ia adalah <b>campuran</b>: air, butiran tanah, sisa daun, zat berbau, bahkan kuman. Kunci menjernihkannya adalah memahami <b>sifat setiap komponen campuran</b>, lalu memilih cara memisahkan yang tepat.',
@@ -274,6 +322,7 @@ pasangMateri({
   })
 }, {
   troli: ['gaya', 'newton', 'neraca pegas', 'gaya gesek', 'gesekan luncur', 'gesekan guling', 'resultan gaya', 'percepatan', 'glb', 'glbb', 'kelajuan', 'tekanan', 'pelumas', 'gaya normal'],
+  identifikasi: ['klasifikasi', 'identifikasi', 'kunci dikotomi', 'struktur tubuh', 'tulang belakang', 'vertebrata', 'avertebrata', 'serangga', 'arachnida', 'amfibi', 'reptil', 'spesies', 'genus', 'nama ilmiah'],
   penjernih: ['campuran', 'heterogen', 'homogen', 'filtrasi', 'adsorpsi', 'sedimentasi', 'ukuran partikel', 'celah', 'kuman', 'rebus'],
   pendingin: ['suhu', 'kalor', 'konduksi', 'konveksi', 'radiasi', 'isolator', 'konduktor', 'kalor lebur', 'rongga udara'],
   pengering: ['radiasi', 'penguapan', 'kelembapan', 'konveksi', 'ventilasi', 'efek rumah kaca', 'warna gelap'],

@@ -883,7 +883,7 @@ Object.assign(SIM, {
    rol/roda = gesekan guling), keadaan lintasan, pelumasan poros, dan seberapa dalam
    tumpuan terbenam (roda yang terbenam harus mendaki pasir → μ naik).
    Penarik memberi gaya tetap 120 N: resultan = 120 − f.
-   Resultan ≤ 0 → troli diam. Resultan > 0 → dipercepat (a = R/m) sampai laju tetap,
+   Tarikan ≤ gesekan terbesar → resultan nol, troli diam. Resultan > 0 → dipercepat (a = R/m) sampai laju tetap,
    lalu bergerak lurus beraturan sampai 40 m. Laju tetap dibatasi tenaga satu murid (± 90 W).
    --------------------------------------------------------- */
 const TUMPU_TROLI = {
@@ -911,7 +911,8 @@ function hitungTroli(v) {
   const terbenam = jepit(1.2 * tekan / Li.daya, 0, 12);
   const lumas = v.tumpu === 'roda' && v.poros === 'lumas' ? 0.8 : 1;
   const mu = T.mu * Li.f * (1 + 0.22 * terbenam) * lumas;
-  const gesek = mu * berat, resultan = F_TARIK_TROLI - gesek, bergerak = resultan > 0;
+  const gesek = mu * berat, bergerak = F_TARIK_TROLI > gesek;   // gesek = gaya gesek TERBESAR yang dapat timbul
+  const resultan = bergerak ? F_TARIK_TROLI - gesek : 0;         // selama diam, gesekan statis hanya mengimbangi tarikan → resultan nol
   const a = bergerak ? resultan / m : 0;
   const laju = bergerak ? Math.min(1.2, DAYA_MURID / gesek) : 0;
   let waktu = 0;
@@ -1008,7 +1009,7 @@ function gambarTroli(ctx, W, H, v, h, p) {
   label(ctx, 'F tarik 120 N', jepit(x + bakW / 2 + 8, 6, W - 96), yT - 17, { ukuran: 11, warna: '#15803d', latar: 'rgba(255,255,255,.9)' });
   const pG = jepit(h.gesek / 4, 20, 58);
   panah(ctx, x - bakW / 2 - 6, yG, Math.max(6, x - bakW / 2 - 6 - pG), yG, '#dc2626', 4);
-  label(ctx, `f gesek ${h.gesek} N`, jepit(x - bakW / 2 - 8 - pG, 6, W - 96), yG + 17, { ukuran: 11, warna: '#b91c1c', latar: 'rgba(255,255,255,.9)' });
+  label(ctx, h._bergerak ? `f gesek ${h.gesek} N` : `f gesek maks ${h.gesek} N`, jepit(x - bakW / 2 - 8 - pG, 6, W - 96), yG + 17, { ukuran: 11, warna: '#b91c1c', latar: 'rgba(255,255,255,.9)' });
 
   // bilah ukur, keterangan gerak, dan keterangan rancangan
   bilahNilai(ctx, 12, 28, 116, h.gesek, 400, h.gesek <= F_TARIK_TROLI ? '#16a34a' : '#dc2626', `gaya gesek ${h.gesek} N · batas 120`);
@@ -1018,9 +1019,233 @@ function gambarTroli(ctx, W, H, v, h, p) {
   label(ctx, `${TUMPU_TROLI[v.tumpu].nama} · ${lebarBan} cm · ${Li.nama}`, W / 2, H - 42, { ukuran: 10, rata: 'center', warna: '#334155', latar: 'rgba(255,255,255,.9)' });
   if (p >= 1) {
     const ok = kriteriaTroli(v, h).every(k => k.lulus);
-    hasilAkhir(ctx, W, H, h._bergerak ? `40 m: ${fx(h.waktu)} detik · benam ${fx(h.terbenam)} cm` : `Gesek ${h.gesek} N > tarikan 120 N → troli diam`, ok, h._bergerak);
+    hasilAkhir(ctx, W, H, h._bergerak ? `40 m: ${fx(h.waktu)} detik · benam ${fx(h.terbenam)} cm` : `Gesek maks ${h.gesek} N ≥ tarikan 120 N → diam`, ok, h._bergerak);
   }
 }
 Object.assign(SIM, {
   troli: { hitung: hitungTroli, kriteria: kriteriaTroli, gambar: gambarTroli, sumbuX: ['muatan', 'jumlah'], sumbuY: ['gesek', 'resultan', 'terbenam'] }
+});
+
+/* ---------------------------------------------------------
+   KUNCI IDENTIFIKASI — kunci dikotomi untuk 10 makhluk hidup mangrove
+   Pohon kunci BENAR-BENAR disusun dari tabel ciri di bawah: tiap pasang pernyataan
+   membagi satu kelompok menjadi dua (ya / tidak). Memisahkan n jenis selalu butuh
+   n − 1 pasang pernyataan. Peluang keliru dan lama tiap pernyataan adalah ANGKA
+   PERKIRAAN model (bukan hasil penelitian); murid mengujinya sendiri di Langkah 7.
+   --------------------------------------------------------- */
+const JENIS_KUNCI = [
+  { id: 'gelodok', nama: 'Ikan gelodok', kelompok: 'Ikan (Pisces)', emoji: '🐟' },
+  { id: 'katak', nama: 'Katak bakau', kelompok: 'Amfibi', emoji: '🐸' },
+  { id: 'biawak', nama: 'Biawak air', kelompok: 'Reptil', emoji: '🦎' },
+  { id: 'kuntul', nama: 'Burung kuntul', kelompok: 'Burung (Aves)', emoji: '🐦' },
+  { id: 'monyet', nama: 'Monyet ekor panjang', kelompok: 'Mamalia', emoji: '🐒' },
+  { id: 'capung', nama: 'Capung', kelompok: 'Serangga (Insecta)', emoji: '🦗', kecil: true },
+  { id: 'laba', nama: 'Laba-laba', kelompok: 'Arachnida', emoji: '🕷️', kecil: true },
+  { id: 'kepiting', nama: 'Kepiting bakau', kelompok: 'Crustacea', emoji: '🦀' },
+  { id: 'siput', nama: 'Siput bakau', kelompok: 'Mollusca', emoji: '🐌', kecil: true },
+  { id: 'bakau', nama: 'Pohon bakau', kelompok: 'Tumbuhan berbiji', emoji: '🌱' }
+];
+// ciri: pernyataan "ya" / "tidak" + jenis yang memilikinya. Urutan menentukan pilihan bila pembagiannya seri.
+const CIRI_KUNCI = {
+  struktur: {
+    nama: 'Struktur tubuh', keliru: 0.10,
+    ciri: [
+      { ya: 'Bertulang belakang', singkat: 'tulang belakang?', tidak: 'Tidak bertulang belakang', punya: ['gelodok', 'katak', 'biawak', 'kuntul', 'monyet'] },
+      { ya: 'Tubuh tertutup rambut atau bulu', singkat: 'rambut/bulu?', tidak: 'Tubuh tanpa rambut dan bulu', punya: ['kuntul', 'monyet'] },
+      { ya: 'Kaki beruas-ruas', singkat: 'kaki beruas?', kabur: 'Kakinya banyak', tidak: 'Tidak berkaki beruas', punya: ['capung', 'laba', 'kepiting'] },
+      { ya: 'Berparuh dan bersayap', singkat: 'paruh?', tidak: 'Tidak berparuh', punya: ['kuntul'] },
+      { ya: 'Bersirip', singkat: 'sirip?', tidak: 'Tidak bersirip', punya: ['gelodok'] },
+      { ya: 'Kaki 3 pasang', singkat: '6 kaki?', kabur: 'Kakinya tidak terlalu banyak', tidak: 'Kaki bukan 3 pasang', punya: ['capung'] },
+      { ya: 'Berdaun', singkat: 'daun?', tidak: 'Tidak berdaun', punya: ['bakau'] },
+      { ya: 'Kulit kering bersisik', singkat: 'sisik kering?', kabur: 'Kulitnya kasar', tidak: 'Kulit bukan sisik kering', punya: ['biawak'] },
+      { ya: 'Sepasang kakinya berupa capit', singkat: 'capit?', tidak: 'Tidak bercapit', punya: ['kepiting'] },
+      { ya: 'Bercangkang ulir', singkat: 'cangkang ulir?', kabur: 'Tubuhnya keras', tidak: 'Tidak bercangkang ulir', punya: ['siput'] },
+      { ya: 'Berambut dan menyusui anaknya', singkat: 'menyusui?', tidak: 'Tidak menyusui anaknya', punya: ['monyet'] }
+    ]
+  },
+  warna: {
+    nama: 'Warna dan ukuran', keliru: 0.22,
+    ciri: [
+      { ya: 'Berwarna cokelat', singkat: 'cokelat?', kabur: 'Warnanya agak gelap', tidak: 'Bukan cokelat', punya: ['gelodok', 'katak', 'monyet', 'laba', 'siput'] },
+      { ya: 'Panjang lebih dari 30 cm', singkat: '> 30 cm?', kabur: 'Ukurannya besar', tidak: 'Panjang 30 cm atau kurang', punya: ['biawak', 'kuntul', 'monyet', 'bakau'] },
+      { ya: 'Berbercak atau berbelang', singkat: 'bercak?', kabur: 'Coraknya ramai', tidak: 'Polos tanpa bercak', punya: ['gelodok', 'katak', 'biawak'] },
+      { ya: 'Panjang kurang dari 6 cm', singkat: '< 6 cm?', kabur: 'Ukurannya kecil', tidak: 'Panjang 6 cm atau lebih', punya: ['capung', 'laba', 'siput'] },
+      { ya: 'Berwarna hijau', singkat: 'hijau?', tidak: 'Bukan hijau', punya: ['kepiting', 'bakau'] }
+    ]
+  },
+  habitat: {
+    nama: 'Tempat hidup dan perilaku', keliru: 0.17,
+    ciri: [
+      { ya: 'Hidup di air atau lumpur', singkat: 'di air/lumpur?', kabur: 'Suka tempat basah', tidak: 'Hidup di darat atau pohon', punya: ['gelodok', 'katak', 'kepiting', 'siput', 'bakau'] },
+      { ya: 'Memangsa hewan lain', singkat: 'pemangsa?', kabur: 'Tampak ganas', tidak: 'Tidak memangsa hewan lain', punya: ['gelodok', 'katak', 'kepiting', 'biawak', 'laba', 'kuntul', 'capung'] },
+      { ya: 'Dapat terbang', singkat: 'terbang?', tidak: 'Tidak dapat terbang', punya: ['kuntul', 'capung'] },
+      { ya: 'Aktif pada malam hari', singkat: 'aktif malam?', tidak: 'Aktif pada siang hari', punya: ['katak', 'kepiting'] },
+      { ya: 'Berpindah tempat sendiri', singkat: 'berpindah?', kabur: 'Gerakannya lincah', tidak: 'Tetap di satu tempat', punya: ['gelodok', 'katak', 'kepiting', 'siput', 'biawak', 'laba', 'kuntul', 'capung', 'monyet'] }
+    ]
+  }
+};
+const URUT_KUNCI = { satu: 'Memisahkan satu jenis tiap kali', imbang: 'Membagi dua sama banyak' };
+const JUMLAH_JENIS = JENIS_KUNCI.length;
+
+// Menyusun pohon kunci. Kelompok dipecah melebar (tingkat atas dulu) sampai pasangannya habis.
+function susunKunci(v) {
+  const daftar = CIRI_KUNCI[v.ciri].ciri, jatah = +v.jumlah;
+  const akar = { isi: JENIS_KUNCI.map(j => j.id), dalam: 0 };
+  const antre = [akar], pasangan = [];
+  while (antre.length && pasangan.length < jatah) {
+    const s = antre.shift();
+    if (s.isi.length < 2) continue;
+    let pilih = null, nilai = -1;
+    for (const c of daftar) {
+      const ya = s.isi.filter(id => c.punya.includes(id)).length, kecil = Math.min(ya, s.isi.length - ya);
+      if (!kecil) continue;                                    // ciri ini tidak memisahkan kelompok ini
+      const n = v.urut === 'imbang' ? kecil : JUMLAH_JENIS - kecil;
+      if (n > nilai) { nilai = n; pilih = c; }
+    }
+    if (!pilih) continue;                                      // tidak ada ciri yang dapat memisahkan lagi
+    s.ciri = pilih; s.no = pasangan.length + 1; pasangan.push(s);
+    s.ya = { isi: s.isi.filter(id => pilih.punya.includes(id)), dalam: s.dalam + 1 };
+    s.tidak = { isi: s.isi.filter(id => !pilih.punya.includes(id)), dalam: s.dalam + 1 };
+    antre.push(s.ya, s.tidak);
+  }
+  const ujung = [];
+  (function telusur(s) { if (s.ciri) { telusur(s.ya); telusur(s.tidak); } else ujung.push(s); })(akar);
+  return { akar, pasangan, ujung, lebih: jatah - pasangan.length };
+}
+// Isi kunci sebagai teks: "1a. … → 2" dan "1b. … → Biawak air"
+function teksKunci(K, kabur) {
+  const nama = id => JENIS_KUNCI.find(j => j.id === id).nama;
+  const tuju = s => s.ciri ? `ke nomor ${s.no}` : s.isi.length === 1 ? nama(s.isi[0]).toUpperCase() : `BELUM TERPISAH (${s.isi.map(nama).join(', ')})`;
+  return K.pasangan.map(s => kabur && s.ciri.kabur
+    ? `${s.no}a. ${s.ciri.kabur} → ${tuju(s.ya)}  |  ${s.no}b. Tidak seperti itu → ${tuju(s.tidak)}`
+    : `${s.no}a. ${s.ciri.ya} → ${tuju(s.ya)}  |  ${s.no}b. ${s.ciri.tidak} → ${tuju(s.tidak)}`);
+}
+function hitungKunci(v) {
+  const K = susunKunci(v), C = CIRI_KUNCI[v.ciri];
+  const sketsa = v.sketsa === 'ada', lup = v.alat === 'lup', terukur = v.bahasa === 'terukur';
+  let benar = 0, langkah = 0, waktu = 0, terpisah = 0;
+  for (const u of K.ujung) for (const id of u.isi) {
+    const j = JENIS_KUNCI.find(x => x.id === id);
+    const keliru = C.keliru * (terukur ? 0.5 : 1) * (sketsa ? 0.6 : 1) * (j.kecil ? (lup ? 0.7 : 1.5) : 1);
+    const tanya = u.dalam + 0.5 * K.lebih;                     // pasangan berlebih hanya mengulang pemeriksaan
+    benar += Math.pow(1 - keliru, u.dalam) / u.isi.length;     // kelompok yang belum terpisah harus ditebak
+    langkah += tanya;
+    waktu += 8 + tanya * (12 - (sketsa ? 2 : 0) + (terukur ? 0 : 3) + (lup && j.kecil ? 4 : 0));
+    if (u.isi.length === 1) terpisah++;
+  }
+  const biaya = 8000 + 500 * +v.jumlah + (sketsa ? 6000 : 0) + (lup ? 15000 : 0);
+  return {
+    terpisah, langkah: bulat(langkah / JUMLAH_JENIS, 1), tepat: Math.round(100 * benar / JUMLAH_JENIS),
+    waktu: Math.round(waktu / JUMLAH_JENIS), salah: Math.round(40 * (1 - benar / JUMLAH_JENIS)), biaya, _K: K
+  };
+}
+function kriteriaKunci(v, h) {
+  return [
+    { teks: 'Semua 10 jenis terpisah sendiri-sendiri', lulus: h.terpisah === JUMLAH_JENIS, nilai: `${h.terpisah} dari ${JUMLAH_JENIS} jenis` },
+    { teks: 'Ketepatan identifikasi ≥ 85%', lulus: h.tepat >= 85, nilai: `${h.tepat}%` },
+    { teks: 'Waktu ≤ 60 detik per makhluk hidup', lulus: h.waktu <= 60, nilai: `${h.waktu} detik` },
+    { teks: 'Biaya ≤ Rp 30.000 per set', lulus: h.biaya <= 30000, nilai: rp(h.biaya) }
+  ];
+}
+function gambarKunci(ctx, W, H, v, h, p) {
+  const K = h._K || susunKunci(v), sel = W / JUMLAH_JENIS, ikon = Math.min(30, sel - 3);
+  ctx.fillStyle = '#f0fdfa'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#ccfbf1'; ctx.fillRect(0, 0, W, 66);
+  label(ctx, `Ciri: ${CIRI_KUNCI[v.ciri].nama.toLowerCase()}`, 10, 13, { ukuran: 11, tebal: true, warna: '#115e59' });
+  label(ctx, `${K.pasangan.length} pasang pernyataan`, W - 10, 13, { ukuran: 11, rata: 'right', warna: '#115e59' });
+
+  // letak: tiap jenis mendapat satu kolom di baris bawah; simpul berada di tengah kedua cabangnya
+  const yAkar = 88, yUjung = H - 78, tingkat = Math.max(1, ...K.ujung.map(u => u.dalam));
+  const jarak = (yUjung - 24 - yAkar) / tingkat;
+  let kolom = 0;
+  const letak = {};
+  K.ujung.forEach(u => {
+    u.x0 = kolom * sel; u.x = (kolom + u.isi.length / 2) * sel;
+    u.isi.forEach(id => { letak[id] = (kolom + 0.5) * sel; kolom++; });
+  });
+  (function tata(s) { if (!s.ciri) return s.x; s.x = (tata(s.ya) + tata(s.tidak)) / 2; s.y = yAkar + s.dalam * jarak; return s.x; })(K.akar);
+  if (!K.akar.ciri) { K.akar.x = W / 2; K.akar.y = yAkar; }
+
+  // tiap jenis berangkat bergiliran, lalu turun mengikuti jawabannya
+  const jalur = {};
+  (function telusur(s, lalu) {
+    if (s.ciri) { telusur(s.ya, [...lalu, s]); telusur(s.tidak, [...lalu, s]); } else s.isi.forEach(id => { jalur[id] = lalu; });
+  })(K.akar, []);
+  const maju = i => jepit((p * 1.02 - i * 0.07) / 0.35, 0, 1);
+
+  // cabang (hijau = ya, kelabu = tidak)
+  const cabang = (s, a, warna) => {
+    const bawah = a.ciri ? a.y : yUjung - 20;
+    ctx.strokeStyle = warna; ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(s.x, s.y); ctx.lineTo(a.x, s.y); ctx.lineTo(a.x, bawah); ctx.stroke();
+  };
+  K.pasangan.forEach(s => { cabang(s, s.ya, '#16a34a'); cabang(s, s.tidak, '#94a3b8'); });
+
+  // kotak ujung: hijau bila berisi satu jenis, merah putus-putus bila belum terpisah
+  K.ujung.forEach(u => {
+    const tunggal = u.isi.length === 1;
+    ctx.fillStyle = tunggal ? '#dcfce7' : '#fee2e2';
+    kotakBulat(ctx, u.x0 + 1.5, yUjung - 20, u.isi.length * sel - 3, 40, 7); ctx.fill();
+    ctx.strokeStyle = tunggal ? '#16a34a' : '#dc2626'; ctx.lineWidth = 1.5;
+    ctx.setLineDash(tunggal ? [] : [4, 3]); ctx.stroke(); ctx.setLineDash([]);
+  });
+  // kata ciri di dekat tiap nomor: pilih tempat yang tidak menimpa garis, nomor, atau kata lain
+  const garis = [], kotakTerisi = K.pasangan.map(s => [s.x - 9, s.y - 9, s.x + 9, s.y + 9]);
+  K.pasangan.forEach(s => {
+    garis.push([s.ya.x, s.y, s.tidak.x, s.y]);
+    [s.ya, s.tidak].forEach(a => garis.push([a.x, s.y, a.x, a.ciri ? a.y : yUjung - 20]));
+  });
+  const timpa = (a, b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1];
+  K.pasangan.forEach(s => {
+    ctx.font = '600 9px "Plus Jakarta Sans", system-ui, sans-serif';
+    const w = ctx.measureText(s.ciri.singkat).width;
+    const calon = [[s.x + 11, s.y - 7], [s.x - 11 - w, s.y - 7], [s.tidak.x + 5, s.y], [s.ya.x - 5 - w, s.y], [s.x - w / 2, s.y + 15]];
+    if (s.x > W * 0.62) calon.unshift(calon.splice(1, 1)[0]);
+    let terbaik = null;
+    for (const [x, y] of calon) {
+      const k = [x - 1, y - 5, x + w + 1, y + 5];
+      if (k[0] < 2 || k[2] > W - 2 || k[3] > yUjung - 22 || kotakTerisi.some(t => timpa(k, t))) continue;
+      const potong = garis.filter(g => timpa(k, [g[0] - 0.5, g[1] - 0.5, g[2] + 0.5, g[3] + 0.5])).length;
+      if (!terbaik || potong < terbaik.potong) terbaik = { x, y, k, potong };
+      if (!potong) break;
+    }
+    if (!terbaik) return;
+    kotakTerisi.push(terbaik.k);
+    if (terbaik.potong) { ctx.fillStyle = 'rgba(240,253,250,.92)'; ctx.fillRect(terbaik.k[0], terbaik.k[1], w + 2, 10); }
+    label(ctx, s.ciri.singkat, terbaik.x, terbaik.y, { ukuran: 9, warna: '#0f172a' });
+  });
+  // nomor pasangan pernyataan
+  K.pasangan.forEach(s => {
+    ctx.fillStyle = '#0f766e'; ctx.beginPath(); ctx.arc(s.x, s.y, 8.5, 0, 7); ctx.fill();
+    label(ctx, String(s.no), s.x, s.y + 0.5, { ukuran: 10, tebal: true, rata: 'center', warna: '#fff' });
+  });
+
+  // makhluk hidup: menunggu di atas → menuruni kunci → ujung
+  JENIS_KUNCI.forEach((j, i) => {
+    const t = maju(i), awal = [(i + 0.5) * sel, 44], akhir = [letak[j.id], yUjung];
+    const titik = [awal];
+    jalur[j.id].forEach((s, k) => {
+      titik.push([s.x, s.y]);
+      const lanjut = jalur[j.id][k + 1];
+      titik.push([lanjut ? lanjut.x : akhir[0], s.y]);
+    });
+    titik.push(akhir);
+    const ruas = titik.length - 1, r = Math.min(ruas - 1e-6, t * ruas), k = Math.floor(r), f = r - k;
+    const x = t >= 1 ? akhir[0] : lerp(titik[k][0], titik[k + 1][0], f), y = t >= 1 ? akhir[1] : lerp(titik[k][1], titik[k + 1][1], f);
+    if (!benda(ctx, `mh-${j.id}`, x, y, ikon)) label(ctx, j.emoji, x, y, { ukuran: Math.round(ikon * 0.7), rata: 'center' });
+  });
+
+  const y1 = H - 40;
+  if (p >= 1) {
+    label(ctx, 'garis hijau = ya · garis kelabu = tidak', W / 2, 44, { ukuran: 10.5, rata: 'center', warna: '#115e59' });
+    const ok = kriteriaKunci(v, h).every(k => k.lulus);
+    label(ctx, `rata-rata ${fx(h.langkah)} pertanyaan · ${h.waktu} detik · ${h.salah} dari 40 keliru`, W / 2, y1, { ukuran: 10.5, rata: 'center', warna: '#334155' });
+    hasilAkhir(ctx, W, H, `Terpisah ${h.terpisah}/${JUMLAH_JENIS} jenis · tepat ${h.tepat}%`, ok, h.terpisah === JUMLAH_JENIS);
+  } else {
+    label(ctx, 'garis hijau = ya · garis kelabu = tidak', W / 2, y1, { ukuran: 10.5, rata: 'center', warna: '#475569' });
+    if (h.terpisah < JUMLAH_JENIS) label(ctx, 'kotak merah = jenis belum terpisah', W / 2, H - 20, { ukuran: 10.5, rata: 'center', warna: '#b91c1c' });
+  }
+}
+Object.assign(SIM, {
+  identifikasi: { hitung: hitungKunci, kriteria: kriteriaKunci, gambar: gambarKunci, sumbuX: ['jumlah'], sumbuY: ['terpisah', 'tepat', 'waktu', 'langkah'] }
 });

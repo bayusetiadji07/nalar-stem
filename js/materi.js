@@ -200,6 +200,7 @@ const mRumus = (isi, ket) => `<p class="rumus">${isi}${ket ? `<br><small>${ket}<
 const mGbr = (svg, ket) => `${svg}<p class="ket-gbr">${ket}</p>`;
 // Ilustrasi AI per misi (assets/img/materi/materi-<id>.jpg): [keterangan, indeks bagian tempat gambar]
 const ILUSTRASI = {
+  identifikasi: ['Membandingkan ciri tubuh: capung berkaki 3 pasang dan laba-laba 4 pasang, gelodok bersirip dan katak berkulit lembap, biawak bersisik dan kuntul berbulu, lalu murid menyusun kartunya menjadi kunci.', 3],
   troli: ['Empat cara memindahkan muatan di pasir: diseret, memakai rol bambu, beroda lebar dibandingkan beroda sempit yang terbenam, dan poros roda yang dilumasi.', 4],
   penjernih: ['Cara memisahkan campuran di sekitar kita: menyaring santan, mengendapkan lumpur, menyaring air berlapis, dan merebus air.', 1],
   pendingin: ['Kalor berpindah dengan konduksi, konveksi, dan radiasi; kotak pendingin nelayan harus menghambat ketiganya.', 2],

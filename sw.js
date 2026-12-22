@@ -8,7 +8,7 @@
    - /api/* (Kak Nala AI, memori, jejak) selalu lewat jaringan, tidak disimpan.
    VERSI dan DAFTAR_SIMPAN diperbarui otomatis oleh: node alat/perbarui-sw.js
    ========================================================= */
-const VERSI = 'nalarstem-b04401fa';
+const VERSI = 'nalarstem-7d8e97b2';
 const DAFTAR_SIMPAN = [
   './',
   'index.html',
@@ -47,6 +47,7 @@ const DAFTAR_SIMPAN = [
   'assets/img/misi-garam.jpg',
   'assets/img/misi-gempa.jpg',
   'assets/img/misi-hidroponik.jpg',
+  'assets/img/misi-identifikasi.jpg',
   'assets/img/misi-iklim.jpg',
   'assets/img/misi-jembatan.jpg',
   'assets/img/misi-kompos.jpg',
@@ -111,6 +112,16 @@ const DAFTAR_SIMPAN = [
   'assets/img/sim/lampu-padam.png',
   'assets/img/sim/mangkuk-bakso.png',
   'assets/img/sim/mangkuk-kerupuk.png',
+  'assets/img/sim/mh-bakau.png',
+  'assets/img/sim/mh-biawak.png',
+  'assets/img/sim/mh-capung.png',
+  'assets/img/sim/mh-gelodok.png',
+  'assets/img/sim/mh-katak.png',
+  'assets/img/sim/mh-kepiting.png',
+  'assets/img/sim/mh-kuntul.png',
+  'assets/img/sim/mh-laba.png',
+  'assets/img/sim/mh-monyet.png',
+  'assets/img/sim/mh-siput.png',
   'assets/img/sim/nyamuk-aedes.png',
   'assets/img/sim/paku.png',
   'assets/img/sim/piala.png',

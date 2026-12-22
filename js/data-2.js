@@ -45,6 +45,45 @@ MISI.push(
     ]
   },
   {
+    id: 'identifikasi',
+    judul: 'Kunci Identifikasi Makhluk Hidup Mangrove',
+    ikon: '🔎',
+    kelas: 'Kelas 7 · Klasifikasi Makhluk Hidup (Ciri, Kelompok, Kunci Dikotomi)',
+    warna: '#a21caf',
+    ringkas: 'Rancang kunci dikotomi agar pengunjung mangrove dapat mengenali 10 makhluk hidup dengan tepat dan cepat tanpa pemandu.',
+    kisah: 'Hutan mangrove di pesisir Besuki makin ramai dikunjungi rombongan murid SD, padahal pemandunya hanya satu orang. Banyak pengunjung <b>salah mengenali</b>: ikan gelodok disebut kadal, laba-laba disebut serangga, dan siput disebut kepiting. Pengelola meminta kelasmu merancang <b>kunci identifikasi</b> berbentuk kartu untuk <b>10 makhluk hidup</b> yang sering terlihat. Dengan membaca kartu itu, pengunjung harus bisa menemukan nama setiap jenis dengan <b>ketepatan minimal 85%</b> dan paling lama <b>60 detik</b> per makhluk hidup.',
+    kriteria: [
+      'Semua 10 jenis terpisah sendiri-sendiri di ujung kunci',
+      'Ketepatan identifikasi minimal 85%',
+      'Waktu mengenali paling lama 60 detik per makhluk hidup'
+    ],
+    kendala: ['Biaya paling banyak Rp 30.000 per set kartu', 'Pengamat tidak boleh menangkap atau melukai makhluk hidup'],
+    konsep: `
+      <p><b>Klasifikasi</b> adalah mengelompokkan makhluk hidup berdasarkan persamaan dan perbedaan cirinya. <b>Identifikasi</b> adalah menentukan nama atau kelompok suatu makhluk hidup dengan mencocokkan ciri-cirinya.</p>
+      <p>Ciri yang baik bersifat <b>tetap</b> dan <b>dapat diamati</b>, misalnya ada tidaknya tulang belakang, jumlah kaki, sirip, atau daun. Warna, ukuran, dan tempat hidup kurang dapat dipercaya: warna berubah karena umur atau lumpur, dan hewan yang tinggal di tempat yang sama belum tentu sekelompok.</p>
+      <p><b>Kunci dikotomi</b> berisi pasangan pernyataan yang berlawanan. Setiap pasangan membagi satu kelompok menjadi <b>dua</b>, terus-menerus sampai setiap jenis terpisah sendiri.</p>
+      <p class="rumus">jumlah pasang pernyataan = jumlah jenis − 1</p>
+      <p>Urutan pertanyaan menentukan kecepatan. Pertanyaan yang membagi kelompok menjadi dua bagian <b>hampir sama banyak</b> menyingkirkan lebih banyak kemungkinan sekaligus daripada pertanyaan yang hanya memisahkan satu jenis.</p>
+      <p class="peringatan">⚠️ Amati tanpa menyentuh. Jangan memegang hewan yang belum kamu kenal, jangan memasukkan tangan ke lubang lumpur, dan pergilah ke mangrove hanya bersama guru.</p>`,
+    kataKunci: ['klasifikasi', 'identifikasi', 'ciri', 'kunci dikotomi', 'kunci determinasi', 'dikotomi', 'kelompok', 'vertebrata', 'avertebrata', 'tulang belakang', 'serangga', 'arachnida', 'amfibi', 'reptil', 'mamalia', 'ikan', 'burung', 'mollusca', 'crustacea', 'tumbuhan', 'spesies', 'nama ilmiah', 'struktur', 'pernyataan'],
+    variabel: [
+      { id: 'ciri', label: 'Ciri yang dipakai', tipe: 'select', awal: 'warna', opsi: [['warna', 'Warna dan ukuran'], ['habitat', 'Tempat hidup dan perilaku'], ['struktur', 'Struktur tubuh']] },
+      { id: 'urut', label: 'Cara menyusun pertanyaan', tipe: 'select', awal: 'satu', opsi: [['satu', 'Memisahkan satu jenis tiap kali'], ['imbang', 'Membagi dua sama banyak']] },
+      { id: 'jumlah', label: 'Pasang pernyataan', tipe: 'range', min: 3, max: 12, step: 1, satuan: 'pasang', awal: 5 },
+      { id: 'bahasa', label: 'Kalimat pernyataan', tipe: 'select', awal: 'relatif', opsi: [['relatif', 'Kata relatif (besar, banyak)'], ['terukur', 'Dapat dihitung atau diukur']] },
+      { id: 'sketsa', label: 'Sketsa ciri di kartu', tipe: 'select', awal: 'tanpa', opsi: [['tanpa', 'Tanpa sketsa'], ['ada', 'Ada sketsa']] },
+      { id: 'alat', label: 'Alat bantu mengamati', tipe: 'select', awal: 'mata', opsi: [['mata', 'Mata saja'], ['lup', 'Kaca pembesar (lup)']] }
+    ],
+    keluaran: [
+      { id: 'terpisah', label: 'Jenis yang terpisah', satuan: 'dari 10' },
+      { id: 'langkah', label: 'Rata-rata pertanyaan', satuan: 'per jenis' },
+      { id: 'tepat', label: 'Ketepatan identifikasi', satuan: '%' },
+      { id: 'waktu', label: 'Waktu mengenali', satuan: 'detik' },
+      { id: 'salah', label: 'Salah nama', satuan: 'dari 40' },
+      { id: 'biaya', label: 'Biaya', satuan: 'Rp' }
+    ]
+  },
+  {
     id: 'pengering',
     judul: 'Pengering Ikan Asin Tenaga Surya',
     ikon: '🐟',
@@ -496,6 +535,51 @@ Object.assign(NYATA, {
       { gejala: 'Gaya di neraca pegas jauh berbeda dari simulasi', kunci: 'beda|tidak sama|jauh|selisih|meleset', petunjuk: ['Ingat model kelas hanya bermuatan 1 kg, sedangkan simulasi memakai 30 kg — bandingkan URUTANNYA, bukan angkanya.', 'Apakah tarikanmu benar-benar mendatar? Tarikan yang miring ke atas mengurangi tekanan pada pasir.'] }
     ]
   },
+  identifikasi: {
+    waktu: '2 × 40 menit (menyusun kartu kunci + uji pada teman kelompok lain)',
+    alat: [
+      'Kertas karton/HVS tebal, gunting, spidol, penggaris',
+      'Foto 10 makhluk hidup dalam kisah misi (cetak kecil atau tampilkan di HP), diberi kode A–J tanpa nama',
+      'Kaca pembesar (lup), bila sesuai rancanganmu',
+      'Daun, cangkang siput kosong, atau serangga mati yang ditemukan di halaman sekolah sebagai contoh nyata',
+      'Stopwatch HP dan tabel pencatat jawaban'
+    ],
+    keselamatan: [
+      'Amati makhluk hidup dari jarak aman; JANGAN menangkap, memegang, atau memberi makan hewan.',
+      'Jangan memasukkan tangan ke lubang, semak, atau lumpur. Ular, kalajengking, dan kepiting dapat bersembunyi di sana.',
+      'Pengamatan di mangrove atau pantai hanya bersama guru, memakai alas kaki, dan saat air surut.',
+      'Jangan melihat matahari lewat lup, dan cuci tangan dengan sabun setelah mengamati.'
+    ],
+    langkah: [
+      'Siapkan 10 foto berkode A–J. Buat daftar ciri tiap jenis: tulang belakang, jumlah kaki, sirip, paruh, cangkang, daun.',
+      'Pilih satu ciri yang membagi 10 jenis menjadi dua kelompok sesuai rancanganmu. Tulis sebagai pernyataan 1a dan 1b.',
+      'Bagi lagi setiap kelompok dengan ciri lain sampai setiap jenis terpisah sendiri. Beri nomor dan petunjuk "ke nomor …".',
+      'Tulis kunci di kartu. Tambahkan sketsa cirinya bila sesuai rancangan.',
+      'Minta 4 teman dari kelompok lain mengenali 10 foto memakai kartumu (40 jawaban). Jangan memberi petunjuk lisan.',
+      'Catat jawaban, nomor pernyataan yang membuat ragu, dan waktu tiap foto. Hitung persentase jawaban yang benar.',
+      'Perbaiki SATU hal saja (misalnya kalimat yang membingungkan), lalu uji lagi pada 4 teman yang belum pernah mencoba.'
+    ],
+    takaran: v => {
+      const h = hitungKunci(v), K = h._K;
+      return [
+        `Kunci memakai ciri ${CIRI_KUNCI[v.ciri].nama.toLowerCase()}, ${K.pasangan.length} pasang pernyataan terpakai${K.lebih ? ` (${K.lebih} pasang berlebih dan tidak memisahkan apa pun)` : ''}, ${v.sketsa === 'ada' ? 'dengan' : 'tanpa'} sketsa, diamati dengan ${v.alat === 'lup' ? 'lup' : 'mata saja'}.`,
+        ...teksKunci(K, v.bahasa === 'relatif'),
+        `Prediksi simulasi: ${h.terpisah} dari 10 jenis terpisah, ketepatan ± ${h.tepat}% (± ${h.salah} dari 40 jawaban keliru), ± ${h.waktu} detik per jenis, biaya ${rp(h.biaya)}.`
+      ];
+    },
+    ukur: [
+      { id: 'tepat', label: 'Jawaban benar dari seluruh jawaban', satuan: '%', sim: 'tepat' },
+      { id: 'waktu', label: 'Rata-rata waktu mengenali satu foto', satuan: 'detik', sim: 'waktu' },
+      { id: 'salah', label: 'Jawaban keliru dari 40 jawaban', satuan: 'jawaban', sim: 'salah' },
+      { id: 'ragu', label: 'Nomor pernyataan yang paling sering membuat ragu', satuan: 'nomor' }
+    ],
+    masalah: [
+      { gejala: 'Dua jenis berakhir di tempat yang sama', kunci: 'sama|berkumpul|tidak terpisah|belum terpisah|dua jenis|tercampur', petunjuk: ['Hitung pasang pernyataanmu. Berapa pasang yang dibutuhkan untuk memisahkan 10 jenis?', 'Ciri tubuh apa yang dimiliki salah satu jenis itu, tetapi tidak dimiliki jenis yang lain?'] },
+      { gejala: 'Penguji ragu memilih a atau b', kunci: 'ragu|bingung|tidak yakin|membingungkan|sulit memilih', petunjuk: ['Apakah pernyataannya memakai kata seperti "besar" atau "banyak"? Bagaimana mengubahnya menjadi sesuatu yang dapat dihitung?', 'Apakah kedua pernyataan dalam satu pasang benar-benar berlawanan dan membahas ciri yang sama?'] },
+      { gejala: 'Mengenali satu foto terlalu lama', kunci: 'lama|lambat|terlalu banyak|panjang', petunjuk: ['Hitung berapa pertanyaan yang dilalui sampai ke jenis terakhir. Apakah pertanyaan pertama hanya memisahkan satu jenis?', 'Ciri apa yang membagi 10 jenis menjadi dua kelompok yang hampir sama banyak?'] },
+      { gejala: 'Hewan kecil sering salah dikenali', kunci: 'kecil|kaki|laba|capung|siput|salah hitung', petunjuk: ['Bagian tubuh mana yang harus dihitung penguji? Apakah bagian itu terlihat jelas di foto?', 'Apa yang berubah di simulasi ketika kamu memakai lup atau menambahkan sketsa?'] }
+    ]
+  },
   pengering: {
     waktu: '2 × 40 menit membuat + 2 hari penjemuran (pengamatan pagi–siang–sore)',
     alat: [
@@ -936,6 +1020,28 @@ Object.assign(NYATA, {
 });
 
 UJI_NALAR.push(
+  {
+    ind: 'analisis',
+    soal: 'Kunci buatan Rani hanya memakai tempat hidup dan perilaku. Di ujung kuncinya, burung kuntul dan capung berada di kotak yang sama. Analisis yang paling tepat adalah …',
+    opsi: [
+      'Keduanya sama-sama terbang dan memangsa hewan lain, sehingga ciri perilaku itu tidak membedakan keduanya.',
+      'Keduanya memang satu kelompok, sebab semua hewan yang dapat terbang selalu digolongkan sebagai burung.',
+      'Kunci Rani terlalu panjang, sebab kunci yang baik cukup memakai satu pasang pernyataan untuk semua jenis.',
+      'Rani salah mengamati capung, karena capung sebenarnya tidak bisa terbang dan hanya melompat di antara daun.'
+    ],
+    bahas: 'Perilaku yang sama tidak berarti kelompok yang sama. Kuntul bertulang belakang dan berparuh (burung), sedangkan capung berkaki 3 pasang dan tidak bertulang belakang (serangga).'
+  },
+  {
+    ind: 'evaluasi',
+    soal: 'Dimas menulis pernyataan kunci: "1a. Hewannya besar → ke nomor 2; 1b. Hewannya kecil → ke nomor 3." Penilaian yang paling tepat adalah …',
+    opsi: [
+      'Kurang baik: "besar" dan "kecil" ditafsirkan berbeda oleh tiap orang, jadi perlu ukuran yang jelas.',
+      'Sudah baik: kedua pernyataannya berlawanan, sehingga semua pembaca pasti memilih jawaban yang sama.',
+      'Sudah baik: ukuran tubuh adalah ciri paling tetap, sebab ukuran hewan tidak berubah sejak menetas.',
+      'Kurang baik: setiap nomor pada kunci seharusnya memuat tiga pernyataan, bukan hanya dua pernyataan.'
+    ],
+    bahas: 'Pernyataan kunci harus berlawanan DAN dapat diperiksa dengan cara yang sama oleh semua orang, misalnya "panjang tubuh lebih dari 30 cm" atau lebih baik lagi ciri struktur tubuh.'
+  },
   {
     ind: 'analisis',
     soal: 'Dua troli bermuatan sama ditarik di pasir gembur. Troli A memakai 4 roda selebar 3 cm dan jejaknya 9 cm; troli B memakai 4 roda selebar 10 cm dan jejaknya 2 cm. Gaya tarik troli B ternyata jauh lebih kecil. Analisis yang paling tepat adalah …',
