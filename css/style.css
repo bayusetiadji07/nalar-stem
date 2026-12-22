@@ -211,6 +211,20 @@ input[type=radio] { width: auto; accent-color: var(--utama); }
 .ctl select, .ctl input:not([type=range]) { padding: 7px 10px; font-size: .88rem; }
 .panggung-wrap { min-width: 0; }
 #kanvas { display: block; width: 100%; border-radius: 12px; border: 1px solid var(--garis); background: #f8fafc; }
+/* tampilan 3D: #kanvas3d (benda) di belakang, #kanvas (tulisan & angka) tembus di depannya */
+.panggung { position: relative; }
+#kanvas3d { position: absolute; left: 0; top: 0; display: block; border-radius: 12px; }
+#kanvas3d[hidden], .alat-3d[hidden], .petunjuk-3d[hidden] { display: none; }
+.mode-3d #kanvas { position: relative; background: transparent; touch-action: pan-y; cursor: grab; }
+.mode-3d #kanvas:active { cursor: grabbing; }
+.mode-3d #kanvas:focus-visible { outline: 3px solid var(--utama); outline-offset: 2px; }
+.alat-lab { display: flex; align-items: center; gap: 10px; margin-left: auto; }
+.alat-3d { display: flex; gap: 5px; }
+.alat-3d button { width: 38px; height: 38px; border-radius: 10px; border: 1px solid var(--garis); background: rgba(255, 255, 255, .92); color: var(--utama-tua); font: 700 1.05rem var(--font); line-height: 1; cursor: pointer; }
+.petunjuk-3d { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); margin: 0; padding: 5px 12px; border-radius: 999px; background: rgba(15, 23, 42, .74); color: #fff; font-size: .76rem; font-weight: 600; white-space: nowrap; pointer-events: none; }
+.pilih-tampilan { display: inline-flex; padding: 3px; border-radius: 10px; background: #eef2f6; }
+.pilih-tampilan button { min-width: 44px; min-height: 32px; padding: 4px 12px; border: 0; border-radius: 8px; background: none; color: var(--redup); font: 700 .82rem var(--font); cursor: pointer; }
+.pilih-tampilan button[aria-pressed=true] { background: #fff; color: var(--utama-tua); box-shadow: 0 1px 3px rgba(15, 23, 42, .16); }
 .hasil-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 8px; margin-top: 10px; }
 .hasil-grid div { background: #f8fafc; border: 1px solid var(--garis); border-radius: 10px; padding: 7px 10px; display: flex; flex-direction: column; }
 .hasil-grid small { color: var(--redup); font-size: .72rem; font-weight: 600; }

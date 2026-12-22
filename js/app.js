@@ -641,10 +641,20 @@ function pasangIsiNyata(m, st) {
 }
 
 /* ---------------- Laboratorium maya ---------------- */
-/* ---------------- Laboratorium maya ---------------- */
+// Tampilan 3D hanya untuk misi yang punya adegan 3D (js/sim-3d.js) di perangkat yang mendukung WebGL2.
+const KUNCI_TAMPILAN = 'nalarstem-tampilan-lab';
+const adaTiga = m => !!(SIM[m.id].tiga && Tiga.bisa());
+const pilihTiga = () => { try { return localStorage.getItem(KUNCI_TAMPILAN) !== '2d'; } catch (e) { return true; } };
 function htmlLab(m, st) {
   return `<div class="kartu lab">
-    <div class="lab-kepala"><h3>🧪 Laboratorium maya</h3><span class="redup kecil">Atur rancangan → tulis prediksi → Uji</span></div>
+    <div class="lab-kepala"><h3>🧪 Laboratorium maya</h3><span class="redup kecil">Atur rancangan → tulis prediksi → Uji</span>
+      ${adaTiga(m) ? `<div class="alat-lab">
+        <div class="alat-3d" id="alat3d" role="group" aria-label="Sudut pandang" hidden>
+          <button type="button" data-kam="kecil" aria-label="Perkecil" title="Perkecil">－</button>
+          <button type="button" data-kam="besar" aria-label="Perbesar" title="Perbesar">＋</button>
+          <button type="button" data-kam="ulang" aria-label="Kembalikan sudut pandang" title="Kembalikan sudut pandang">⟲</button></div>
+        <div class="pilih-tampilan" role="group" aria-label="Tampilan laboratorium"><button type="button" data-tampil="3d">3D</button><button type="button" data-tampil="2d">2D</button></div>
+      </div>` : ''}</div>
     <div class="lab-tata">
       <div class="kontrol">
         ${m.variabel.map(v => v.tipe === 'range'
@@ -653,7 +663,11 @@ function htmlLab(m, st) {
           : `<label class="ctl"><span>${esc(v.label)}</span><select data-v="${v.id}">${opsiVar(v).map(o => `<option value="${o[0]}" ${o[0] === st.v[v.id] ? 'selected' : ''}>${esc(o[1])}</option>`).join('')}</select></label>`).join('')}
       </div>
       <div class="panggung-wrap">
-        <canvas id="kanvas" aria-label="Simulasi ${esc(m.judul)}"></canvas>
+        <div class="panggung" id="panggung">
+          ${adaTiga(m) ? '<canvas id="kanvas3d" aria-hidden="true" hidden></canvas>' : ''}
+          <canvas id="kanvas" aria-label="Simulasi ${esc(m.judul)}"></canvas>
+          ${adaTiga(m) ? '<p class="petunjuk-3d" id="petunjuk3d" hidden>👆 Geser ke samping untuk memutar</p>' : ''}
+        </div>
         <div class="bilah-uji">
           <input id="prediksi" placeholder="Prediksimu (opsional): aku menduga …" maxlength="200" aria-label="Prediksimu sebelum menguji">
           <button class="tombol utama" id="bUji">▶ Uji Rancangan</button>
@@ -711,14 +725,53 @@ function pasangLab(m, st) {
   const sim = SIM[m.id];
   const cv = $('#kanvas');
   let anim = null;
-  const tinggiKanvas = () => (window.innerWidth < 640 ? 300 : 360);
-  const gambar = (p) => { const { ctx, W, H } = siapkanKanvas(cv, tinggiKanvas()); sim.gambar(ctx, W, H, st.v, sim.hitung(st.v), p); };
+  const tinggiKanvas = () => (window.innerWidth < 640 ? 300 : 360) + (lab3 ? 60 : 0);
+  // lukis(): satu pintu untuk menggambar lab. Pada tampilan 3D, #kanvas hanya memuat tulisan & bilah angka
+  // (latarnya tembus), sedangkan bendanya digambar Tiga di #kanvas3d di belakangnya.
+  let lab3 = null, kini = null, diubah = null;
+  const hias3d = () => {
+    const { v, h, p, piala } = kini, { ctx, W, H } = siapkanKanvas(cv, tinggiKanvas());
+    lab3.ukuran(W, H);
+    sim.tiga.hias(ctx, W, H, v, h, p);
+    const t = diubah && sim.tiga.titik(v)[diubah], q = t && lab3.titik(t[0], t[1], t[2]);
+    if (q) { // label penunjuk pada benda yang baru saja diubah murid
+      ctx.font = '700 11px "Plus Jakarta Sans", system-ui, sans-serif';
+      const l = ctx.measureText(t[3]).width / 2 + 10, x = jepit(q[0], l, W - l), y = jepit(q[1] - 26, 122, H - 44);
+      ctx.strokeStyle = '#0f766e'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(x, y + 9); ctx.lineTo(q[0], q[1]); ctx.stroke();
+      ctx.fillStyle = '#0f766e'; ctx.beginPath(); ctx.arc(q[0], q[1], 3.5, 0, 7); ctx.fill();
+      label(ctx, t[3], x, y, { ukuran: 11, tebal: true, rata: 'center', warna: '#fff', latar: '#0f766e' });
+    }
+    if (piala) benda(ctx, 'piala', 12, H - 28, 28, { ax: 0, ay: 1 });
+  };
+  const lukis = (h, p) => {
+    const piala = p >= 1 && sim.kriteria(st.v, h).every(k => k.lulus); // semua kriteria terpenuhi
+    kini = { v: { ...st.v }, h, p, piala };
+    if (lab3) { lab3.cepat = p > 0 && p < 1; hias3d(); return; }
+    const { ctx, W, H } = siapkanKanvas(cv, tinggiKanvas());
+    sim.gambar(ctx, W, H, st.v, h, p);
+    if (piala) benda(ctx, 'piala', 12, H - 6, 28, { ax: 0, ay: 1 });
+  };
+  const gambar = p => { lukis(sim.hitung(st.v), p); if (lab3) lab3.lukis(); };
+  const aturTampilan = tiga => {
+    const cv3 = $('#kanvas3d'); if (!cv3) return;
+    if (lab3) { lab3.hancur(); lab3 = null; }
+    // konteks WebGL tidak bisa dipakai ulang setelah dilepas, jadi kanvasnya diganti baru
+    const baru = cv3.cloneNode(false); cv3.replaceWith(baru);
+    if (tiga) lab3 = Tiga.pasang(baru, { ...sim.tiga, adegan: (g, waktu) => { if (kini) sim.tiga.adegan(g, kini.v, kini.h, kini.p, waktu); }, saatGerak: () => { if (kini) hias3d(); }, saatGagal: () => { lab3 = null; tandai(); gambar(samaDenganTerakhir() ? 1 : 0); } });
+    tandai();
+  };
+  const tandai = () => {
+    $('#kanvas3d').hidden = $('#alat3d').hidden = !lab3; $('#panggung').classList.toggle('mode-3d', !!lab3);
+    if (!lab3) $('#petunjuk3d').hidden = true;
+    $$('[data-tampil]').forEach(b => b.setAttribute('aria-pressed', String((b.dataset.tampil === '3d') === !!lab3)));
+  };
   const tampilkanHasil = () => {
     const h = sim.hitung(st.v), krit = sim.kriteria(st.v, h);
     m.keluaran.forEach(k => { const el = $(`#hasilGrid [data-k="${k.id}"]`); if (el) el.textContent = tampilKeluaran(k, h[k.id]); });
     $('#cekKriteria').innerHTML = krit.map(k => `<span class="${k.lulus ? 'lulus' : 'gagal'}">${k.lulus ? '✔' : '✘'} ${esc(k.teks)} <small>(${esc(String(k.nilai).replace(/(\d)\.(\d)(?!\d\d)/g, '$1,$2'))})</small></span>`).join('');
   };
   const samaDenganTerakhir = () => { const u = st.uji[st.uji.length - 1]; return u && m.variabel.every(v => String(u.v[v.id]) === String(st.v[v.id])); };
+  if (adaTiga(m)) { aturTampilan(pilihTiga()); if (lab3) { const t = $('#petunjuk3d'); t.hidden = false; setTimeout(() => { t.hidden = true; }, 7000); } pasangPutar(); }
   if (samaDenganTerakhir()) { gambar(1); tampilkanHasil(); } else gambar(0);
   $$('[data-v]').forEach(el => el.addEventListener('input', () => {
     const v = m.variabel.find(x => x.id === el.dataset.v);
@@ -726,6 +779,7 @@ function pasangLab(m, st) {
     const lbl = $(`[data-nilai="${v.id}"]`); if (lbl) lbl.textContent = tampilVar(v, st.v[v.id]);
     $$('#hasilGrid [data-k]').forEach(b => { b.textContent = '—'; });
     $('#cekKriteria').innerHTML = '';
+    diubah = v.id;
     simpan(); cancelAnimationFrame(anim); gambar(0);
   }));
   $('#bUji').onclick = () => {
@@ -744,13 +798,11 @@ function pasangLab(m, st) {
     else if (uji.adil) { info.className = 'adil-info hijau'; info.textContent = `✔ Uji adil: kamu hanya mengubah ${ubah[0]}.`; }
     else { info.className = 'adil-info merah'; info.textContent = `⚠ Kamu mengubah ${ubah.length} variabel sekaligus (${ubah.join(', ')}). Penyebab perubahan hasil jadi sulit dipastikan.`; }
     $('#prediksi').value = '';
-    const b = $('#bUji'); b.disabled = true;
+    const b = $('#bUji'); b.disabled = true; diubah = null;
     const mulai = performance.now(), durasi = 2400;
     const langkahAnim = (t) => {
       const p = Math.min(1, (t - mulai) / durasi);
-      const { ctx, W, H } = siapkanKanvas(cv, tinggiKanvas());
-      sim.gambar(ctx, W, H, st.v, h, p);
-      if (p >= 1 && sim.kriteria(st.v, h).every(k => k.lulus)) benda(ctx, 'piala', 12, H - 6, 28, { ax: 0, ay: 1 }); // semua kriteria terpenuhi
+      lukis(h, p);
       if (p < 1) anim = requestAnimationFrame(langkahAnim);
       else {
         b.disabled = false;
@@ -775,7 +827,29 @@ function pasangLab(m, st) {
   const asetTiba = () => { const b = $('#bUji'); if (b && !b.disabled) gambar(samaDenganTerakhir() ? 1 : 0); };
   window.addEventListener('resize', ukur);
   window.addEventListener('aset-sim', asetTiba);
-  bersihkan.push(() => { window.removeEventListener('resize', ukur); window.removeEventListener('aset-sim', asetTiba); cancelAnimationFrame(anim); });
+  bersihkan.push(() => { window.removeEventListener('resize', ukur); window.removeEventListener('aset-sim', asetTiba); cancelAnimationFrame(anim); if (lab3) { lab3.hancur(); lab3 = null; } });
+
+  // memutar maket: geser mendatar (jari) atau ke segala arah (tetikus), tombol panah saat kanvas terpilih.
+  // Geseran jari ke atas/bawah tetap menggulir halaman (touch-action: pan-y).
+  function pasangPutar() {
+    let asal = null;
+    cv.addEventListener('pointerdown', e => { if (lab3 && e.button === 0) { asal = [e.clientX, e.clientY]; try { cv.setPointerCapture(e.pointerId); } catch (x) { /* penunjuk sudah lepas */ } } });
+    cv.addEventListener('pointermove', e => {
+      if (!asal || !lab3) return;
+      lab3.geser(e.clientX - asal[0], e.pointerType === 'touch' ? 0 : e.clientY - asal[1]); asal = [e.clientX, e.clientY]; $('#petunjuk3d').hidden = true;
+    });
+    ['pointerup', 'pointercancel'].forEach(n => cv.addEventListener(n, () => { asal = null; }));
+    cv.tabIndex = 0;
+    cv.addEventListener('keydown', e => { const g = { ArrowLeft: [-30, 0], ArrowRight: [30, 0], ArrowUp: [0, -20], ArrowDown: [0, 20] }[e.key]; if (g && lab3) { e.preventDefault(); lab3.geser(...g); $('#petunjuk3d').hidden = true; } });
+    $$('[data-kam]').forEach(b => b.onclick = () => { if (!lab3) return; if (b.dataset.kam === 'ulang') lab3.ulang(); else lab3.perbesar(b.dataset.kam === 'besar' ? 1.35 : 1 / 1.35); });
+    $$('[data-tampil]').forEach(b => b.onclick = () => {
+      if ($('#bUji').disabled) return; // tunggu animasi uji selesai
+      const tiga = b.dataset.tampil === '3d'; if (tiga === !!lab3) return;
+      try { localStorage.setItem(KUNCI_TAMPILAN, b.dataset.tampil); } catch (e) { /* pilihan tidak tersimpan */ }
+      aturTampilan(tiga); if (tiga && !lab3) toast('Tampilan 3D tidak didukung perangkat ini', 'peringatan');
+      gambar(samaDenganTerakhir() ? 1 : 0);
+    });
+  }
 }
 
 function pasangHapusUji(m, st) {

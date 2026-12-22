@@ -1329,6 +1329,23 @@ function bilahTumpuk(ctx, x, y, w, maks, ruas, batas) {
   const xb = x + w * batas / maks;
   ctx.fillStyle = '#0f172a'; ctx.fillRect(xb - 1, y - 3, 2, 19);
 }
+// panel angka di atas gambar: dipakai bersama oleh tampilan 2D dan 3D (js/sim-3d.js)
+function panelAksi(ctx, W, H, v, h, p) {
+  const b = h._b, t = mulus(p), sempit = W < 380, di = (awal, akhir) => lerp(awal, akhir, t);
+  const px = 8, pw = W - 16, maksE = TOTAL_EMISI, u = sempit ? 9.5 : 10.5;
+  ctx.fillStyle = 'rgba(255,255,255,.93)'; kotakBulat(ctx, px, 6, pw, 78, 9); ctx.fill();
+  const e = di(TOTAL_EMISI, h.emisi), g = di(TOTAL_GANGGU, h.ganggu), hijau = '#15803d', merah = '#b91c1c';
+  label(ctx, `Mencegah: emisi ${fx(e)} ton CO₂e/tahun`, px + 8, 16, { ukuran: u, tebal: true, warna: e <= TOTAL_EMISI * 0.7 + 0.05 ? hijau : merah });
+  label(ctx, 'batas 17,1', px + pw - 8, 16, { ukuran: 9, rata: 'right', warna: '#334155' });
+  const serap = di(0, b.serap);
+  // serapan "menghapus" ujung bilah: ruas emisi dikurangi dari sisi kanan, ditandai hijau
+  bilahTumpuk(ctx, px + 8, 26, pw - 16, maksE, [[di(EMISI_SEKOLAH.antar, b.antar), '#ea580c', sempit ? 'motor' : 'antar-jemput motor'], [di(EMISI_SEKOLAH.listrik, b.listrik), '#ca8a04', 'listrik'], [Math.max(0, di(EMISI_SEKOLAH.sampah, b.sampah) - serap), '#78716c', 'sampah'], [Math.min(serap, di(EMISI_SEKOLAH.sampah, b.sampah)), '#22c55e', 'diserap']], TOTAL_EMISI * 0.7);
+  label(ctx, `Mengatasi: ${fx(g)} hari belajar terganggu`, px + 8, 54, { ukuran: u, tebal: true, warna: g <= 10 ? hijau : merah });
+  label(ctx, 'batas 10', px + pw - 8, 54, { ukuran: 9, rata: 'right', warna: '#334155' });
+  bilahTumpuk(ctx, px + 8, 64, pw - 16, TOTAL_GANGGU, [[di(HARI_GANGGU.rob, b.rob), '#1d4ed8', 'rob'], [di(HARI_GANGGU.hujan, b.hujan), '#0891b2', 'banjir'], [di(HARI_GANGGU.panas, b.panas), '#dc2626', 'panas'], [di(HARI_GANGGU.air, b.air), '#a16207', 'kurang air']], 10);
+  label(ctx, p > 0 ? `tahun ke-${Math.min(5, 1 + Math.floor(p * 5))}` : 'keadaan sekarang', W - (p > 0 ? 44 : 66), 98, { ukuran: 10.5, tebal: true, rata: 'center', warna: '#0c4a6e', latar: 'rgba(255,255,255,.88)' });
+  if (p >= 1) hasilAkhir(ctx, W, H, `Emisi −${h.turun}% · terganggu ${fx(h.ganggu)} hari · ${fx(h.biaya / 1e6)} juta`, kriteriaAksi(v, h).every(k => k.lulus), h.turun >= 30 || h.ganggu <= 10);
+}
 function gambarAksi(ctx, W, H, v, h, p) {
   const b = h._b, t = mulus(p), lantai = H - 78, sempit = W < 380, xLaut = W * 0.17, z = sempit ? 1 : 1.5;   // z = pembesar untuk layar lebar
   if (!latar(ctx, W, H, 'bg-pesisir-langit', 0.52, lantai - 4)) langit(ctx, W, H, true);
@@ -1407,20 +1424,7 @@ function gambarAksi(ctx, W, H, v, h, p) {
     label(ctx, k < nAlih ? (k % 2 ? '🚶' : '🚲') : '🛵', x, lantai + (k % 2 ? 46 : 34), { ukuran: sempit ? 12 : 16, rata: 'center' });
   }
 
-  // panel angka
-  const px = 8, pw = W - 16, maksE = TOTAL_EMISI, u = sempit ? 9.5 : 10.5;
-  ctx.fillStyle = 'rgba(255,255,255,.93)'; kotakBulat(ctx, px, 6, pw, 78, 9); ctx.fill();
-  const e = di(TOTAL_EMISI, h.emisi), g = di(TOTAL_GANGGU, h.ganggu), hijau = '#15803d', merah = '#b91c1c';
-  label(ctx, `Mencegah: emisi ${fx(e)} ton CO₂e/tahun`, px + 8, 16, { ukuran: u, tebal: true, warna: e <= TOTAL_EMISI * 0.7 + 0.05 ? hijau : merah });
-  label(ctx, 'batas 17,1', px + pw - 8, 16, { ukuran: 9, rata: 'right', warna: '#334155' });
-  const serap = di(0, b.serap);
-  // serapan "menghapus" ujung bilah: ruas emisi dikurangi dari sisi kanan, ditandai hijau
-  bilahTumpuk(ctx, px + 8, 26, pw - 16, maksE, [[di(EMISI_SEKOLAH.antar, b.antar), '#ea580c', sempit ? 'motor' : 'antar-jemput motor'], [di(EMISI_SEKOLAH.listrik, b.listrik), '#ca8a04', 'listrik'], [Math.max(0, di(EMISI_SEKOLAH.sampah, b.sampah) - serap), '#78716c', 'sampah'], [Math.min(serap, di(EMISI_SEKOLAH.sampah, b.sampah)), '#22c55e', 'diserap']], TOTAL_EMISI * 0.7);
-  label(ctx, `Mengatasi: ${fx(g)} hari belajar terganggu`, px + 8, 54, { ukuran: u, tebal: true, warna: g <= 10 ? hijau : merah });
-  label(ctx, 'batas 10', px + pw - 8, 54, { ukuran: 9, rata: 'right', warna: '#334155' });
-  bilahTumpuk(ctx, px + 8, 64, pw - 16, TOTAL_GANGGU, [[di(HARI_GANGGU.rob, b.rob), '#1d4ed8', 'rob'], [di(HARI_GANGGU.hujan, b.hujan), '#0891b2', 'banjir'], [di(HARI_GANGGU.panas, b.panas), '#dc2626', 'panas'], [di(HARI_GANGGU.air, b.air), '#a16207', 'kurang air']], 10);
-  label(ctx, p > 0 ? `tahun ke-${Math.min(5, 1 + Math.floor(p * 5))}` : 'keadaan sekarang', W - (p > 0 ? 44 : 66), 98, { ukuran: 10.5, tebal: true, rata: 'center', warna: '#0c4a6e', latar: 'rgba(255,255,255,.88)' });
-  if (p >= 1) hasilAkhir(ctx, W, H, `Emisi −${h.turun}% · terganggu ${fx(h.ganggu)} hari · ${fx(h.biaya / 1e6)} juta`, kriteriaAksi(v, h).every(k => k.lulus), h.turun >= 30 || h.ganggu <= 10);
+  panelAksi(ctx, W, H, v, h, p);
 }
 Object.assign(SIM, {
   aksiiklim: { hitung: hitungAksi, kriteria: kriteriaAksi, gambar: gambarAksi, sumbuX: ['alih', 'pohon', 'tandon', 'panel'], sumbuY: ['turun', 'ganggu', 'serap', 'biaya'] }
